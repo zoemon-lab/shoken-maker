@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; form-action 'none'">
+<title>ショケンメーカー｜通知表の所見づくりアプリ</title>
+<meta name="description" content="文例をタップして所見を組み立て、字数・言葉づかい・同じ文の使いすぎを自動チェック。文例は名前を外して同僚と共有できます。データは端末の中だけ。">
+<meta name="theme-color" content="#13a39a">
+<meta property="og:title" content="ショケンメーカー｜通知表の所見づくりアプリ">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://zoemon-lab.github.io/shoken-maker/">
+<meta property="og:image" content="https://zoemon-lab.github.io/shoken-maker/icon-512.png">
+<meta name="twitter:card" content="summary">
+<meta property="og:description" content="文例をタップして所見を組み立て、自動チェック。小学校・中学校の先生のための無料アプリ。">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ショケンメーカー">
+<style>
+:root{
+  --bg:#f2f7f6; --card:#fff; --text:#1b2b2a; --muted:#677a78; --line:#dfe9e7;
+  --a:#13a39a; --a2:#0c7f78; --a3:#daf3f0; --y:#ffc83d; --g:#22b573; --o:#ff9a3c; --r:#ff5d6c; --b:#4a8cff;
+  --shadow:0 6px 24px rgba(20,60,55,.08); --rad:22px;
+  --font:ui-rounded,"Hiragino Maru Gothic ProN","Hiragino Sans","Zen Maru Gothic","Yu Gothic UI","Meiryo",sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0e1716;--card:#172322;--text:#e6f2f0;--muted:#93a8a5;--line:#263634;--a3:#163532;--shadow:0 6px 24px rgba(0,0,0,.35)}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);font-size:16px;line-height:1.55}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+button:disabled{opacity:.35;cursor:default}
+.wrap{max-width:760px;margin:0 auto;padding:12px 14px calc(96px + env(safe-area-inset-bottom))}
+header.top{display:flex;align-items:center;gap:10px;padding:6px 2px 10px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:20px;letter-spacing:.02em}
+.logo svg{width:34px;height:38px}
+.logo small{display:block;font-size:11px;color:var(--muted);font-weight:600;letter-spacing:0}
+.hdr-r{margin-left:auto;display:flex;align-items:center;gap:8px}
+.card{background:var(--card);border-radius:var(--rad);box-shadow:var(--shadow);padding:18px;margin:0 0 14px;border:1px solid var(--line)}
+.card h2{font-size:17px;margin:0 0 10px;display:flex;align-items:center;gap:4px 8px;flex-wrap:wrap}
+.card h2 .sub{margin-left:auto;font-size:12px;color:var(--muted);font-weight:600}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.center{justify-content:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:11px 18px;border-radius:999px;font-weight:800;background:var(--a3);color:var(--a2);transition:transform .12s;white-space:nowrap}
+.btn:active{transform:scale(.96)}
+.btn.main{background:var(--a);color:#fff;box-shadow:0 8px 20px rgba(19,163,154,.32)}
+.btn.big{font-size:19px;padding:15px 30px}
+.btn.ghost{background:transparent;border:2px solid var(--line);color:var(--text)}
+.btn.warn{background:var(--r);color:#fff}
+.btn.sm{padding:7px 13px;font-size:14px}
+.btn.on{background:var(--g);color:#fff}
+.link{color:var(--a2);font-weight:700;text-decoration:underline;text-underline-offset:3px;padding:4px}
+@media (prefers-color-scheme:dark){.btn{color:#7fe3d9}.btn.main,.btn.warn,.btn.on{color:#fff}.link{color:#7fe3d9}}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:7px 12px;border-radius:999px;background:var(--a3);font-size:14px;font-weight:700;color:var(--text);border:2px solid transparent;white-space:nowrap}
+.chip.on{background:var(--a);color:#fff}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips.scroll{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
+.chips.scroll::-webkit-scrollbar{display:none}
+.helpbtn{width:34px;height:34px;border-radius:50%;background:var(--a3);color:var(--a2);font-weight:900;font-size:17px;flex:none}
+@media (prefers-color-scheme:dark){.helpbtn{color:#7fe3d9}}
+.gauge{height:14px;border-radius:999px;background:var(--bg);border:1px solid var(--line);overflow:hidden}
+.gauge i{display:block;height:100%;border-radius:999px;background:var(--g);transition:width .4s}
+.gl{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-top:5px;font-weight:800}
+.empty{font-size:13px;color:var(--muted);padding:4px}
+.note{background:var(--a3);border-radius:14px;padding:10px 14px;font-size:13px;font-weight:700}
+
+/* 名簿 */
+.st{display:flex;gap:10px;align-items:center;padding:10px 4px;border-top:1px solid var(--line);width:100%;text-align:left}
+.st:first-of-type{border-top:0}
+.st .no{width:30px;height:30px;border-radius:50%;background:var(--a3);color:var(--a2);font-weight:900;font-size:13px;display:grid;place-items:center;flex:none}
+.st .bd{flex:1;min-width:0}
+.st .bd b{display:block}
+.st .bd span{display:block;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st .rt{text-align:right;flex:none;font-size:12px;font-weight:800;color:var(--muted)}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:800;background:var(--bg);border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.pill.done{background:var(--g);border-color:var(--g);color:#fff}
+.pill.wip{background:#fff3c4;border-color:#f3e08f;color:#8a6100}
+.pill.ng{background:#ffe1e4;border-color:#ffc2c8;color:#c22f40}
+@media (prefers-color-scheme:dark){.pill.wip{background:#4a4116;border-color:#655a22;color:#ffd970}.pill.ng{background:#4a1d23;border-color:#6d2a33;color:#ff9aa5}}
+
+/* 所見を書く */
+.edbar{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.edbar b{font-size:18px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.edn button{width:40px;height:40px;border-radius:50%;background:var(--card);border:1px solid var(--line);font-size:20px;font-weight:900}
+.demo{background:#fff3c4;color:#8a6100;border-radius:12px;padding:6px 12px;font-weight:800;font-size:13px;margin-bottom:10px;text-align:center}
+@media (prefers-color-scheme:dark){.demo{background:#4a4116;color:#ffd970}}
+#ed_text{width:100%;min-height:170px;border:2px solid var(--line);border-radius:16px;padding:12px 14px;background:var(--card);line-height:1.8;font-size:16px;resize:vertical}
+#ed_text:focus{outline:none;border-color:var(--a)}
+.cnt{display:flex;align-items:center;gap:8px;margin:6px 2px 10px;font-weight:800;font-size:14px}
+.cnt .n{font-size:20px;font-variant-numeric:tabular-nums}
+.cnt .ok{color:var(--g)}.cnt .lo{color:var(--o)}.cnt .hi{color:var(--r)}
+.cnt .bar{flex:1;height:8px;border-radius:9px;background:var(--bg);border:1px solid var(--line);overflow:hidden;position:relative}
+.cnt .bar i{display:block;height:100%;background:var(--a)}
+.ph{display:flex;gap:8px;align-items:flex-start;width:100%;text-align:left;padding:10px 8px;border-top:1px dashed var(--line);border-radius:10px}
+.ph:first-child{border-top:0}
+.ph:active{background:var(--a3)}
+.ph .plus{width:26px;height:26px;border-radius:50%;background:var(--a);color:#fff;font-weight:900;display:grid;place-items:center;flex:none;margin-top:1px}
+.ph .t{flex:1;min-width:0;font-size:14.5px;line-height:1.65}
+.ph .u{font-size:11.5px;font-weight:800;color:var(--muted);flex:none;text-align:right;white-space:nowrap}
+.ph .u.used{color:var(--o)}
+.src{display:inline-block;font-size:11px;font-weight:800;padding:1px 7px;border-radius:99px;margin-left:4px;vertical-align:1px}
+.src.me{background:#e5ecff;color:#3456b8}.src.recv{background:#ffe9d6;color:#a3520e}
+@media (prefers-color-scheme:dark){.src.me{background:#1f2c55;color:#a9bdff}.src.recv{background:#4a2c14;color:#ffbe86}}
+.ck{display:flex;gap:8px;align-items:flex-start;padding:8px 2px;border-top:1px dashed var(--line);font-size:14px}
+.ck:first-child{border-top:0}
+.ck .ic{flex:none;font-size:16px}
+.ck.ng{color:#c22f40}
+@media (prefers-color-scheme:dark){.ck.ng{color:#ff9aa5}}
+.okmsg{color:var(--g);font-weight:800}
+details.prev{font-size:14px}
+details.prev summary{font-weight:800;cursor:pointer}
+details.prev p{background:var(--bg);border-radius:12px;padding:10px 12px;line-height:1.8;white-space:pre-wrap}
+
+/* 文例 */
+.bun{padding:11px 4px;border-top:1px solid var(--line)}
+.bun:first-child{border-top:0}
+.bun .t{font-size:14.5px;line-height:1.7}
+.bun .m{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px;font-size:12px;color:var(--muted);font-weight:700}
+.bun .m .sp{flex:1}
+.searchbox{width:100%;border:2px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--card);margin:8px 0 4px}
+.seg{display:inline-flex;background:var(--bg);border-radius:999px;padding:3px;border:1px solid var(--line)}
+.seg button{padding:6px 13px;border-radius:999px;font-weight:800;font-size:14px;color:var(--muted)}
+.seg button.on{background:var(--a);color:#fff}
+.sel{display:flex;gap:10px;align-items:flex-start;padding:9px 2px;border-top:1px dashed var(--line);font-size:14px;line-height:1.65;cursor:pointer}
+.sel:first-child{border-top:0}
+.sel input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--a)}
+.sel .c{font-size:11.5px;font-weight:800;color:var(--muted);display:block}
+.scrollbox{max-height:360px;overflow:auto;border:1px solid var(--line);border-radius:14px;padding:4px 10px;margin:8px 0}
+textarea.code{width:100%;min-height:90px;border:2px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--card);font-size:13px}
+
+/* フォーム */
+.field{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.field:first-of-type{border-top:0}
+.field>label{font-weight:700}
+.field .hint{display:block;font-size:12px;color:var(--muted);font-weight:500}
+.field input[type=number],.field select,.field input[type=text]{border:2px solid var(--line);border-radius:12px;padding:7px 10px;background:var(--card);max-width:200px}
+
+/* ナビ */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:20}
+nav.tabs .in{display:flex;max-width:520px;width:100%}
+nav.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 0;font-size:11px;font-weight:800;color:var(--muted);border-radius:14px}
+nav.tabs button span{font-size:22px;line-height:1.1;filter:grayscale(1);opacity:.7}
+nav.tabs button.on{color:var(--a2);background:var(--a3)}
+nav.tabs button.on span{filter:none;opacity:1}
+
+/* シート */
+.sheet-bg{position:fixed;inset:0;background:rgba(8,30,28,.45);z-index:50;display:flex;align-items:flex-end;justify-content:center;animation:fade .2s}
+.sheet{background:var(--card);width:100%;max-width:580px;border-radius:24px 24px 0 0;padding:18px 18px calc(22px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto;animation:up .25s ease}
+@media (min-width:600px){.sheet-bg{align-items:center}.sheet{border-radius:24px}}
+.sheet h3{margin:0 0 10px;font-size:19px}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+@keyframes fade{from{opacity:0}}
+.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1b2b2a;color:#fff;padding:10px 18px;border-radius:999px;font-weight:700;font-size:14px;z-index:300;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:90vw;text-align:center;animation:up .25s}
+.ik{padding:10px 2px;border-top:1px dashed var(--line)}
+.ik:first-child{border-top:0}
+.ik .neg{font-size:13px;color:var(--muted);font-weight:800}
+.ik .pos{font-size:15px;font-weight:700;margin:2px 0 4px}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:90;overflow:hidden}
+.confetti i{position:absolute;top:-40px;font-style:normal;font-size:26px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+
+/* 使い方ツアー */
+.tdim{position:fixed;background:rgba(6,24,22,.66);z-index:200;transition:all .3s ease}
+.tring{position:fixed;z-index:201;border-radius:18px;box-shadow:0 0 0 3px #ffc83d,0 0 26px 4px rgba(255,200,61,.55);transition:all .3s ease}
+.tbub{position:fixed;z-index:202;background:var(--card);color:var(--text);border-radius:20px;padding:16px 16px 12px;box-shadow:0 14px 40px rgba(0,0,0,.35);width:min(360px,calc(100vw - 24px));transition:top .3s ease,left .3s ease}
+.tbub .th{display:flex;gap:10px;align-items:center;margin-bottom:6px}
+.tbub .th svg{width:40px;flex:none}
+.tbub .th b{font-size:17px;line-height:1.35}
+.tbub .tx{font-size:14.5px;line-height:1.7}
+.tbub .tf{display:flex;align-items:center;gap:6px;margin-top:12px}
+.tbub .dots{margin-right:auto;font-size:13px;font-weight:800;color:var(--muted);white-space:nowrap}
+.qrbig{background:#fff;border-radius:18px;padding:12px;width:240px;margin:6px auto 10px;box-shadow:var(--shadow)}
+.qrbig svg{display:block;width:100%;height:auto}
+.urlbox{font-weight:800;text-align:center;word-break:break-all;font-size:13px;margin-bottom:10px}
+
+/* 印刷 */
+#print{display:none}
+@media print{
+  body *{visibility:hidden}
+  #print,#print *{visibility:visible}
+  #print{display:block;position:absolute;left:0;top:0;width:100%;color:#000;background:#fff;font-size:10.5pt}
+  nav.tabs{display:none}
+  #print .fly{width:100%;font-family:var(--font);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #print .fly *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+@page{size:A4;margin:12mm}
+.tenken h1{font-size:14pt;margin:0 0 2mm}
+.tenken .meta{font-size:9.5pt;margin-bottom:3mm}
+.tenken table{border-collapse:collapse;width:100%}
+.tenken th,.tenken td{border:1px solid #555;padding:2mm 2.2mm;vertical-align:top;font-size:10pt;line-height:1.65}
+.tenken th{background:#eee;font-size:9.5pt}
+.tenken td.c{text-align:center;white-space:nowrap}
+.tenken tr{page-break-inside:avoid}
+.fly .ftop{background:linear-gradient(135deg,#daf3f0,#fff3c4);border-radius:9mm;padding:7mm 8mm 6mm;display:flex;gap:7mm;align-items:center}
+.fly .ftop svg{width:34mm;flex:none}
+.fly .fcatch{font-size:15pt;font-weight:800;color:#0c7f78}
+.fly .ftitle{font-size:40pt;font-weight:900;line-height:1.1;margin:1mm 0 2mm;color:#1b2b2a}
+.fly .fsub{font-size:13pt;font-weight:700;color:#333;line-height:1.6}
+.fly .fgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:4mm;margin:5mm 0}
+.fly .fcell{border:0.5mm solid #c9e8e4;border-radius:6mm;padding:4mm 5mm}
+.fly .fcell b{font-size:14.5pt;display:block;margin-bottom:2mm}
+.fly .fcell span{font-size:10.8pt;color:#444;line-height:1.65}
+.fly .fbottom{display:flex;gap:8mm;align-items:center;border:0.9mm solid #13a39a;border-radius:7mm;padding:6mm 7mm}
+.fly .fbottom svg{width:42mm;height:42mm;flex:none}
+.fly .fsteps{font-size:12.5pt;line-height:1.85;flex:1}
+.fly .fsteps b{color:#0c7f78;font-size:15pt}
+.fly .furl{font-size:11.5pt;font-weight:800;margin-top:2mm;word-break:break-all}
+.fly .fnote{display:flex;gap:3mm;flex-wrap:wrap;margin-top:5mm;justify-content:center}
+.fly .fnote span{background:#e6f7f5;border-radius:99px;padding:2mm 5mm;font-size:11.5pt;font-weight:800;color:#0c7f78}
+.fly .ffoot{text-align:center;font-size:10.5pt;color:#666;margin-top:4mm}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="logo" id="logo"></div>
+    <div class="hdr-r"><button class="helpbtn" id="helpbtn" aria-label="使い方">？</button></div>
+  </header>
+  <main id="view"></main>
+</div>
+<nav class="tabs"><div class="in" id="tabs"></div></nav>
+<div id="print"></div>
+
+<script>
+'use strict';
+/* ================= データ ================= */
+const KEY='shokenmaker.v1';   // 保存場所の名前は変えない
+const APP_URL='https://zoemon-lab.github.io/shoken-maker/';
+function defTerm(){const m=new Date().getMonth()+1;return m>=4&&m<=8?1:m>=9?2:3}
+const DEF={set:{ok:false,toured:false,school:'es',grade:5,cls:'1',terms:3,term:defTerm(),min:150,max:200,hon:'さん',hyoki:true,author:''},st:[],my:[],tab:'list',cur:null};
+function load(){
+  try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s==='object'){const o=Object.assign({},DEF,s);o.set=Object.assign({},DEF.set,s.set||{});o.st=Array.isArray(s.st)?s.st:[];o.my=Array.isArray(s.my)?s.my:[];return o}}catch(_){}
+  return JSON.parse(JSON.stringify(DEF));
+}
+let S=load();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(_){toast('保存できませんでした（ブラウザの設定を確認してください）')}}
+let saveT=0;function saveSoon(){clearTimeout(saveT);saveT=setTimeout(save,400)}
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const len=t=>[...String(t||'').replace(/[\r\n]/g,'')].length;
+const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
+
+/* ================= 学校・学期 ================= */
+function termLabel(n){return S.set.terms===2?['','前期','後期'][n]||'':['','1学期','2学期','3学期'][n]||''}
+function isLastTerm(){return S.set.term>=S.set.terms}
+function isGradYear(){return (S.set.school==='es'&&+S.set.grade===6)||(S.set.school==='jhs'&&+S.set.grade===3)}
+// 文例の {次} に入る言葉（「{次}も」「{次}は」で自然になるように）
+function nextTerm(){if(!isLastTerm())return termLabel(S.set.term+1);return isGradYear()?'新しい環境で':'新しい学年で'}
+function clsLabel(){return `${S.set.school==='es'?'小':'中'}${S.set.grade}年${S.set.cls?S.set.cls+'組':''}`}
+const SUBJ={
+  es:[['kokugo','国語'],['math','算数'],['rika','理科'],['shakai','社会'],['seikatsu','生活科'],['eigo','外国語'],['ongaku','音楽'],['zuko','図画工作'],['taiiku','体育'],['katei','家庭科'],['sogo','総合的な学習の時間']],
+  jhs:[['kokugo','国語'],['math','数学'],['rika','理科'],['shakai','社会科'],['eigo','英語'],['ongaku','音楽'],['zuko','美術'],['taiiku','保健体育'],['katei','技術・家庭科'],['sogo','総合的な学習の時間']]
+};
+function subjList(){return SUBJ[S.set.school]||SUBJ.es}
+function subjLabel(k){const f=subjList().find(x=>x[0]===k);return f?f[1]:'【教科】'}
+const CATS=[['gaku','📚','学習'],['sei','🤝','生活・友だち'],['kakari','🧹','係・委員会'],['gyoji','🎌','行事'],['bu','⚽','部活動'],['kitai','🌱','これから']];
+function cats(){return CATS.filter(c=>c[0]!=='bu'||S.set.school==='jhs')}
+const catLabel=k=>(CATS.find(c=>c[0]===k)||['','',''])[2];
+
+/* ================= 標準の文例 ================= */
+// [分類, 教科（*はどの教科でも）, 文]。{教科}は選んだ教科名、{次}は次の学期などに置きかわる。【 】は先生が書き入れるところ
+const BASE=[
+['gaku','*','{教科}の学習では、課題に粘り強く取り組み、分からないところはそのままにせず、進んで質問することができました。'],
+['gaku','*','{教科}の学習では、自分の考えをノートに分かりやすくまとめ、筋道を立てて発表することができました。'],
+['gaku','*','{教科}の学習では、友だちの考えをよく聞き、自分の考えと比べながら考えを深めることができました。'],
+['gaku','*','{教科}の学習では、学んだことを生活と結びつけて考え、新たな問いをもって調べることができました。'],
+['gaku','*','{教科}の学習では、毎時間の振り返りを丁寧に書き、学びを次の学習に生かそうとする姿が見られました。'],
+['gaku','*','{教科}の学習では、グループでの話し合いで進んで意見を出し、考えをまとめる役割を果たしました。'],
+['gaku','*','{教科}の学習では、間違いを恐れずに挑戦し、試行錯誤しながら答えにたどり着くことができました。'],
+['gaku','*','{教科}の学習では、授業に集中して取り組み、学習した内容を確実に身につけています。'],
+['gaku','*','{教科}の学習では、苦手意識をもっていた内容にも、繰り返し練習することで自信をもって取り組めるようになりました。'],
+['gaku','*','{教科}の学習では、タブレット端末を効果的に使って情報を集め、分かりやすく整理することができました。'],
+['gaku','*','{教科}の学習では、自分なりの目標を立てて学習を進め、着実に力を伸ばしています。'],
+['gaku','*','{教科}の学習では、友だちに分かりやすく教えるなど、学び合いの中心となって活躍しました。'],
+['gaku','kokugo','{教科}の物語の学習では、登場人物の気持ちの変化を叙述をもとに読み取り、自分の言葉で表現することができました。'],
+['gaku','kokugo','{教科}の説明文の学習では、段落どうしの関係に気をつけて読み、筆者の考えを的確にとらえることができました。'],
+['gaku','kokugo','作文では、伝えたいことをはっきりさせ、構成を工夫して分かりやすく書くことができました。'],
+['gaku','kokugo','漢字の学習にこつこつと取り組み、新しく習った漢字を進んで文章の中で使うことができました。'],
+['gaku','kokugo','話し合いの学習では、相手の意見を受け止めながら、理由をはっきりさせて自分の考えを伝えることができました。'],
+['gaku','math','{教科}の学習では、図や表、式を関連づけて、自分の考えを筋道立てて説明することができました。'],
+['gaku','math','{教科}の学習では、計算の仕方を工夫し、速く正確に計算できるようになりました。'],
+['gaku','math','{教科}の学習では、問題文から必要な情報を読み取り、見通しをもって解決に取り組むことができました。'],
+['gaku','math','{教科}の学習では、いくつかの解き方を比べ、よりよい方法を見つけようと考えを深めることができました。'],
+['gaku','rika','{教科}の実験では、予想を立ててから観察・実験を行い、結果をもとに筋道を立てて考察することができました。'],
+['gaku','rika','{教科}の学習では、身近な自然の現象に興味をもち、疑問に思ったことを進んで調べることができました。'],
+['gaku','rika','実験器具を正しく安全に扱い、班の友だちと協力して実験を進めることができました。'],
+['gaku','shakai','{教科}の学習では、資料から必要な情報を読み取り、社会の仕組みについて自分の考えをまとめることができました。'],
+['gaku','shakai','地図や年表を活用して調べ、学んだことを新聞にまとめて分かりやすく伝えることができました。'],
+['gaku','shakai','歴史の学習では、人物の働きや願いに関心をもち、その時代の人々の思いについて考えを深めました。'],
+['gaku','seikatsu','{教科}の学習では、育てている生き物の世話を毎日続け、その成長の様子を絵や言葉で生き生きと表すことができました。'],
+['gaku','seikatsu','町探検では、気づいたことや不思議に思ったことを進んで友だちに伝え、地域のよさを見つけることができました。'],
+['gaku','eigo','{教科}の学習では、ALTの先生と進んで会話をし、習った表現を使って自分のことを伝えることができました。'],
+['gaku','eigo','{教科}の学習では、相手に伝わるように声の大きさや表情を工夫して発表することができました。'],
+['gaku','eigo','{教科}の学習では、本文を繰り返し音読し、正しい発音で読めるようになりました。'],
+['gaku','ongaku','{教科}の学習では、曲の感じをつかみ、表情豊かに歌うことができました。'],
+['gaku','ongaku','合奏では、ほかのパートの音をよく聴きながら、自分の役割を果たして演奏することができました。'],
+['gaku','zuko','{教科}の学習では、材料の特徴を生かして形や色を工夫し、思いのこもった作品を仕上げることができました。'],
+['gaku','zuko','鑑賞の学習では、友だちの作品のよさを見つけて伝え、自分の作品づくりにも生かすことができました。'],
+['gaku','taiiku','{教科}の学習では、技のポイントを意識して練習を重ね、できる技を増やすことができました。'],
+['gaku','taiiku','ボール運動では、チームの作戦を考え、仲間と声をかけ合いながら楽しくゲームに取り組みました。'],
+['gaku','taiiku','持久走では、自分のペースを守って最後まで走り抜き、記録を伸ばすことができました。'],
+['gaku','katei','{教科}の調理実習では、手順を確かめながら班の友だちと協力し、安全に気をつけて取り組むことができました。'],
+['gaku','katei','{教科}の学習では、学んだことを家庭生活に生かそうと、自分にできることを進んで考えることができました。'],
+['gaku','sogo','{教科}では、地域の方へのインタビューを通して課題を見つけ、調べたことを分かりやすく発表しました。'],
+['gaku','sogo','{教科}では、課題の解決に向けて計画を立て、友だちと協力しながら探究を進めることができました。'],
+['sei','','誰に対しても分け隔てなく接し、困っている友だちに優しく声をかける姿が見られました。'],
+['sei','','明るく元気なあいさつで、学級に温かい雰囲気をつくってくれました。'],
+['sei','','自分の考えをしっかりもち、周りに流されずに正しい行動をとることができました。'],
+['sei','','友だちのよいところを見つけて認めることができ、学級の友だちから信頼されています。'],
+['sei','','身の回りの整理整頓を心がけ、落ち着いて学校生活を送ることができました。'],
+['sei','','時間を守って行動し、次の活動の準備を進んで行うことができました。'],
+['sei','','休み時間には友だちと元気に遊び、誰とでも仲よく過ごすことができました。'],
+['sei','','学級の決まりをよく守り、周りの友だちにも優しく声をかけています。'],
+['sei','','失敗してもくじけずに何度も挑戦する、粘り強さがあります。'],
+['sei','','自分から進んで仕事を見つけ、学級のために行動することができました。'],
+['sei','','相手の気持ちを考えて言葉を選び、思いやりのある関わりができています。'],
+['sei','','落とし物を届けたりごみを拾ったりと、人の見ていないところでも学級のために行動できる誠実さがあります。'],
+['sei','','自分の気持ちを言葉で伝えられるようになり、友だちとの関わりが広がりました。'],
+['sei','','何事にも前向きに取り組む姿勢が、学級のよい手本となっています。'],
+['kakari','','【係名】係として、毎日欠かさず仕事に取り組み、学級の生活を支えてくれました。'],
+['kakari','','【係名】係では、友だちと相談して新しい活動を考え、学級を楽しくする工夫をしました。'],
+['kakari','','給食当番では、手際よく配膳し、みんなが気持ちよく食事できるよう気を配りました。'],
+['kakari','','清掃活動では、隅々まで丁寧に掃除をし、気づいたところを進んできれいにすることができました。'],
+['kakari','','【委員会名】委員会の一員として、全校のために責任をもって活動に取り組みました。'],
+['kakari','','学級委員として学級のみんなの意見をまとめ、よりよい学級づくりのために力を尽くしました。'],
+['kakari','','日直の仕事では、はっきりとした声で号令をかけ、学級の一日を気持ちよく進めることができました。'],
+['kakari','','班長として班の友だちに声をかけ、協力して活動を進めることができました。'],
+['kakari','','委員会の仕事を最後まで責任をもってやり遂げ、下級生のよいお手本となりました。'],
+['gyoji','','運動会では、【種目】の練習に一生懸命取り組み、本番では全力を出し切ることができました。'],
+['gyoji','','体育祭では、学級の応援をリードし、仲間と心を一つにして競技に取り組みました。'],
+['gyoji','','学習発表会では、自分の役になりきって大きな声で演じ、見ている人に思いを届けることができました。'],
+['gyoji','','合唱コンクールでは、パートの仲間と声をかけ合いながら練習を重ね、心のこもった歌声を響かせました。'],
+['gyoji','','文化祭では、【係名】として準備や運営に責任をもって取り組み、行事の成功に貢献しました。'],
+['gyoji','','遠足では、班の友だちと協力して行動し、決まりを守って楽しく活動することができました。'],
+['gyoji','','宿泊学習では、仲間と協力して活動し、集団生活の中で自分の役割を果たすことができました。'],
+['gyoji','','修学旅行では、事前に調べたことをもとに見学し、学んだことを分かりやすくまとめることができました。'],
+['gyoji','','職場体験学習では、働くことの大切さや大変さを実感し、将来について考えを深めることができました。'],
+['gyoji','','【行事名】では、実行委員として計画から当日の運営まで責任をもって取り組み、行事を成功に導きました。'],
+['bu','','【部活動名】部では、毎日の練習に真剣に取り組み、技術を着実に向上させています。'],
+['bu','','【部活動名】部では、後輩に優しく声をかけて教えるなど、チームを支える存在として活躍しました。'],
+['bu','','【部活動名】部の【大会名】では、仲間と力を合わせて最後まで全力でプレーしました。'],
+['bu','','部長として部員をまとめ、目標に向かってチームを引っぱりました。'],
+['kitai','','{次}も、持ち前の明るさで学級を盛り上げてくれることを期待しています。'],
+['kitai','','{次}も、さまざまなことに挑戦し、さらに力を伸ばしていくことを期待しています。'],
+['kitai','','{次}は、自分の考えをさらに進んで発表できるよう、支援していきます。'],
+['kitai','','{次}も、友だちと協力しながら、学級の中心として活躍してくれることを楽しみにしています。'],
+['kitai','','この調子で、{次}も一つ一つのことに丁寧に取り組んでいってほしいと思います。'],
+['kitai','','自信をもって、{次}も自分らしく成長していくことを願っています。'],
+['kitai','','今学期の頑張りを自信にして、{次}もさらに成長していくことを期待しています。'],
+['kitai','','これからも、学習と生活の両面で力を伸ばしていけるよう励ましていきます。']
+].map(([c,sub,s],i)=>({id:'b'+i,c,sub,s,src:'std'}));
+// 言いかえ辞典（気になる姿 → よさとして書く言葉）
+const IIKAE=[
+['落ち着きがない','好奇心が旺盛で、いろいろなことに興味をもって行動できる'],
+['おしゃべり','友だちとの関わりを大切にし、自分の思いを伝えることができる'],
+['うるさい・声が大きい','元気がよく、学級に明るい雰囲気をつくることができる'],
+['消極的・おとなしい','物事を慎重に考え、落ち着いて行動することができる'],
+['発表しない','友だちの話をよく聞き、じっくりと考えを深めることができる'],
+['頑固','自分の考えをしっかりもっている'],
+['気が強い','自分の意見をはっきりと伝えることができる'],
+['飽きっぽい','新しいことに次々と関心をもつことができる'],
+['行動が遅い・のんびり','一つ一つのことを、自分のペースで丁寧に進めることができる'],
+['せっかち','行動が素早く、決断力がある'],
+['わがまま・自分勝手','自分の思いを大切にし、はっきりと表現することができる'],
+['集中力がない','興味をもったことには、ぐっと集中して取り組むことができる'],
+['すぐ泣く','感受性が豊かで、物事を深く感じ取ることができる'],
+['けんかが多い','正義感が強く、自分の思いを率直に伝えることができる'],
+['目立ちたがり','人前に立つことをいとわず、場を盛り上げることができる'],
+['人の話を聞かない','自分の考えを伝えようとする意欲がある（友だちの考えにも耳を傾けると、さらに考えが深まります）'],
+['勉強が苦手','自分のペースで、こつこつと学習に取り組んでいる'],
+['忘れ物が多い','（今後）次の日の準備を確かめる習慣が身につくよう、声をかけていきます'],
+['宿題をやらない','（今後）家庭学習の習慣が身につくよう、一緒に取り組み方を考えていきます'],
+['字が雑','（今後）字を丁寧に書くことを意識すると、さらに読みやすいノートになります'],
+['優柔不断','物事をいろいろな面から考え、慎重に判断することができる'],
+['こだわりが強い','一つのことにじっくりと取り組み、とことん追究することができる'],
+['お調子者','ユーモアがあり、学級を明るくしてくれる'],
+['反抗的','自分の考えをしっかりもち、物事を自分で判断しようとしている'],
+['友だちが少ない','気の合う友だちとの関わりを大切にしている'],
+['マイペース','周りに流されず、自分の考えで行動することができる'],
+['心配性','物事に慎重に取り組み、準備を大切にすることができる'],
+['言葉づかいが乱暴','思ったことを率直に伝えることができる（相手を思いやる言葉を選ぶと、さらに思いが伝わります）']
+];
+// 気をつけたい言葉
+const NG=[
+  [/落ち着きがな|うるさ|乱暴|だらしな|わがまま|ずるい|怠け|なまけ|反抗|生意気|しつこ|自分勝手/,'ng','子どもを否定する言葉です。「言いかえ辞典」で、よさとして書きかえましょう。'],
+  [/病気|障害|障がい|診断|ＡＤＨＤ|ADHD|服薬|通院|療育/,'ng','健康や特性に関する個人の情報は、所見には書かないようにしましょう。'],
+  [/【[^】]*】/,'ng','【 】の空欄が残っています。係名や行事名などを書き入れてください。'],
+  [/\{教科\}|\{次\}/,'ng','{ } の空欄が残っています。'],
+  [/〇〇|○○/,'warn','「〇〇」が残っています。名前などに直してください。'],
+  [/しかし|けれども|ですが、/,'warn','逆接のあとに課題を書くと、全体が否定的に読まれがちです。「〜すると、さらに〜」の形がおすすめです。'],
+  [/できない|できません|できず|苦手/,'warn','否定的に読まれやすい表現です。「言いかえ辞典」も使ってみましょう。'],
+  [/させた|させました|させる/,'warn','「〜させた」は先生目線の表現です。「〜できるようにしました」「〜することができました」などに。'],
+  [/一番|いちばん|誰よりも|だれよりも|学年トップ/,'warn','ほかの子との比較になる表現は避けましょう。'],
+  [/発達/,'warn','特性についての書き方になっていないか確かめましょう。'],
+  [/[!！?？]/,'warn','所見では「！」「？」は使わないのが一般的です。'],
+  [/家庭で|ご家庭|保護者|お家の方|おうちの方/,'info','家庭へのお願いを書くときは、押しつけにならない書き方か確かめましょう。']
+];
+// 表記の目安（公用文の書き方に合わせて、ひらがなにするもの）
+const HYOKI=[[/出来(?=[るたまずなてれよ])/g,'出来','でき'],[/下さ(?=[いっるれ])/g,'下さ','くださ'],[/頂(?=[いきくけ])/g,'頂','いただ'],[/色々/g,'色々','いろいろ'],[/沢山/g,'沢山','たくさん'],[/於いて/g,'於いて','おいて']];
+
+/* ================= キャラクター（エンピツくん） ================= */
+function penSVG(mood='calm',cls=''){
+  const eyes=mood==='happy'||mood==='party'
+    ?'<path d="M46 57 q5-6 10 0" stroke="#3a2a10" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M64 57 q5-6 10 0" stroke="#3a2a10" stroke-width="3.5" fill="none" stroke-linecap="round"/>'
+    :'<circle cx="51" cy="56" r="4.5" fill="#3a2a10"/><circle cx="69" cy="56" r="4.5" fill="#3a2a10"/><circle cx="52.4" cy="54.6" r="1.5" fill="#fff"/><circle cx="70.4" cy="54.6" r="1.5" fill="#fff"/>';
+  const mouth=mood==='calm'?'<path d="M53 67 Q60 73 67 67" stroke="#3a2a10" stroke-width="3" fill="none" stroke-linecap="round"/>'
+    :'<path d="M51 65 Q60 79 69 65 Z" fill="#3a2a10"/><path d="M55 71 Q60 75 65 71" fill="#ff8a8a"/>';
+  const extra=mood==='party'?'<text x="2" y="30" font-size="18">✨</text><text x="92" y="44" font-size="16">⭐</text>':'';
+  return `<svg class="${cls}" viewBox="0 0 120 130" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <rect x="38" y="4" width="44" height="18" rx="7" fill="#ff9fb0"/>
+    <rect x="38" y="20" width="44" height="11" fill="#c5ccd6"/><path d="M38 25.5h44" stroke="#a9b2be" stroke-width="2"/>
+    <rect x="38" y="30" width="44" height="62" fill="#ffc83d"/><rect x="53" y="30" width="14" height="62" fill="#ffb21a" opacity=".55"/>
+    <path d="M38 92 L82 92 L60 126 Z" fill="#f7dcb4"/><path d="M53.5 116 L66.5 116 L60 126 Z" fill="#3a3f4b"/>
+    <circle cx="45" cy="66" r="4.5" fill="#ff9a8a" opacity=".6"/><circle cx="75" cy="66" r="4.5" fill="#ff9a8a" opacity=".6"/>
+    ${eyes}${mouth}${extra}</svg>`;
+}
+
+/* ================= 計算・チェック ================= */
+function sorted(){return S.st.slice().sort((a,b)=>(a.no||0)-(b.no||0))}
+const DEMO={id:'demo',no:1,name:'見本 はなこ',t:{1:'',2:'',3:''},d:{}};
+function getStu(id){return id==='demo'?DEMO:S.st.find(s=>s.id===id)}
+function textOf(s){return (s.t&&s.t[S.set.term])||''}
+function fill(s,subj){return s.replace(/\{教科\}/g,subjLabel(subj)).replace(/\{次\}/g,nextTerm())}
+function fillDisp(s){return s.replace(/\{教科\}/g,'（教科）').replace(/\{次\}/g,nextTerm())}
+function checks(text,stu){
+  const R=[],t=(text||'').trim();if(!t)return R;
+  const n=len(t);
+  if(n<S.set.min)R.push(['warn',`字数が目安（${S.set.min}字〜）より少なめです。あと${S.set.min-n}字くらい書けます。`]);
+  if(n>S.set.max)R.push(['ng',`字数が目安（〜${S.set.max}字）を${n-S.set.max}字こえています。`]);
+  NG.forEach(([re,lv,msg])=>{const m=t.match(re);if(m)R.push([lv,`「${m[0]}」… ${msg}`])});
+  if(S.set.hyoki){const hs=HYOKI.filter(([re])=>{re.lastIndex=0;return re.test(t)});if(hs.length)R.push(['info',`表記の目安：${hs.map(h=>h[1]+'→'+h[2]).join('、')}（公用文の書き方）`,'fix'])}
+  const sents=t.split('。').map(x=>x.trim()).filter(Boolean);
+  let run=1;for(let i=1;i<sents.length;i++){if(len(sents[i])>5&&sents[i].slice(-4)===sents[i-1].slice(-4))run++;else run=1;if(run>=3){R.push(['info',`文末が「〜${sents[i].slice(-4)}。」で3回続いています。「〜ています」「〜姿が見られました」なども使ってみましょう。`]);break}}
+  if(stu){
+    const others=S.st.filter(x=>x.id!==stu.id);let k=0;
+    for(const s of sents){if(len(s)<14)continue;const c=others.filter(o=>textOf(o).includes(s)).length;if(c){R.push(['info',`「${s.slice(0,16)}…」と同じ文が、ほかの${c}人の所見にもあります。`]);if(++k>=3)break}}
+  }
+  return R;
+}
+function issueCount(s){return checks(textOf(s),s).filter(c=>c[0]==='ng').length}
+// 名前を〇〇に置きかえる（共有するとき・文例集に入れるとき）
+function anon(text){
+  const names=new Set();
+  S.st.forEach(s=>{const n=(s.name||'').trim();if(!n)return;names.add(n);names.add(n.replace(/[\s　]+/g,''));n.split(/[\s　]+/).forEach(p=>{if(len(p)>=2)names.add(p)})});
+  let out=String(text),count=0;
+  [...names].filter(Boolean).sort((a,b)=>b.length-a.length).forEach(n=>{const parts=out.split(n);if(parts.length>1){count+=parts.length-1;out=parts.join('〇〇')}});
+  out=out.replace(/〇〇(?:〇〇)+/g,'〇〇');
+  return {text:out,count};
+}
+
+/* ================= 画面 ================= */
+const TABS=[['list','📝','しょけん'],['bun','📚','ぶんれい'],['share','🤝','きょうゆう'],['set','⚙️','せってい']];
+let ED={cat:'gaku',subj:'kokugo',caret:null};
+let BF={cat:'all',src:'std',q:''};
+let SEL=new Set();let PRTNAME=true;
+function render(){
+  $('#logo').innerHTML=`${penSVG('happy')}<div>ショケンメーカー<small>所見づくりを、もっと気楽に</small></div>`;
+  $('#tabs').innerHTML=TABS.map(([k,ic,l])=>`<button class="${S.tab===k?'on':''}" data-tab="${k}"><span>${ic}</span>${l}</button>`).join('');
+  const v=$('#view');
+  if(S.tab==='list')v.innerHTML=S.cur?viewEditor():viewList();
+  else if(S.tab==='bun')v.innerHTML=viewBun();
+  else if(S.tab==='share')v.innerHTML=viewShare();
+  else v.innerHTML=viewSet();
+  if(S.tab==='list'&&S.cur)afterEditor();
+}
+function statusPill(s){
+  const T=S.set.term,t=textOf(s).trim();
+  if(s.d&&s.d[T]===2)return '<span class="pill done">完成</span>';
+  if(t)return issueCount(s)?'<span class="pill ng">要チェック</span>':'<span class="pill wip">作成中</span>';
+  return '<span class="pill">未着手</span>';
+}
+function viewList(){
+  const T=S.set.term,L=sorted();
+  const done=L.filter(s=>s.d&&s.d[T]===2).length,wip=L.filter(s=>!(s.d&&s.d[T]===2)&&textOf(s).trim()).length;
+  return `<section class="card" id="classcard">
+    <h2>📝 ${esc(clsLabel())} ${termLabel(T)}の所見 <span class="sub"><button class="link small" data-tab="set">学年・学期を変える</button></span></h2>
+    ${L.length?`<div class="gauge"><i style="width:${done/L.length*100}%"></i></div><div class="gl"><span>完成 ${done} / ${L.length}人</span><span>作成中 ${wip}人</span></div>`
+      :'<div class="small muted">まず名簿を入れましょう。名前のかわりに番号だけでも使えます。</div>'}
+    <div class="row" style="margin-top:12px"><button class="btn ${L.length?'':'main'}" id="rosterbtn" data-act="roster">👥 名簿を入れる</button>${L.length?'<button class="btn" data-act="gotab" data-v="share">🖨️ 点検用一覧</button>':''}</div>
+  </section>
+  <section class="card" id="stlist"><h2>✏️ 一人ずつ書く <span class="sub">タップで開く</span></h2>
+    ${L.length?L.map(s=>{const t=textOf(s);return `<button class="st" data-act="open" data-id="${s.id}" aria-label="${s.no}番 ${esc(s.name)} の所見を開く"><span class="no">${s.no}</span><span class="bd"><b>${esc(s.name||s.no+'番')}</b><span>${t?esc(t):'まだ書いていません'}</span></span><span class="rt">${statusPill(s)}<br>${t?len(t)+'字':''}</span></button>`}).join('')
+      :'<div class="empty">名簿がまだありません。「名簿を入れる」から、Excelや校務システムの名簿をそのまま貼りつけられます。</div>'}
+  </section>
+  <div class="note" style="margin-bottom:14px">🔒 名前も所見も、この端末の中だけに保存されます。文例を共有するときは、名前を自動で「〇〇」に置きかえます。</div>
+  <section class="card" id="distcard"><h2>📣 同僚の先生に配る</h2><div class="small muted">QRコード・リンク・A4チラシで、学年の先生に広められます。</div><div style="margin-top:10px"><button class="btn" data-act="dist">配る</button></div></section>`;
+}
+function viewEditor(){
+  const s=getStu(S.cur);if(!s){S.cur=null;return viewList()}
+  const T=S.set.term,text=textOf(s),L=sorted(),idx=L.findIndex(x=>x.id===s.id);
+  const prevs=[1,2,3].filter(n=>n!==T&&n<=S.set.terms&&s.t&&s.t[n]);
+  return `<div class="edbar"><button class="btn sm ghost" data-act="back">‹ 一覧</button><b>${s.no}. ${esc(s.name||s.no+'番')}</b>${s.id==='demo'?'':'<button class="link small" data-act="editstu">直す</button>'}
+      <span class="edn"><button data-act="prevst" ${idx<=0?'disabled':''} aria-label="前の人">‹</button> <button data-act="nextst" ${idx<0||idx>=L.length-1?'disabled':''} aria-label="次の人">›</button></span></div>
+    ${s.id==='demo'?'<div class="demo">見本です（保存されません）</div>':''}
+    <section class="card" id="ed_main">
+      <textarea id="ed_text" placeholder="ここに${termLabel(T)}の所見を書きます。下の「文を足す」から文例をタップすると、カーソルの位置に入ります。">${esc(text)}</textarea>
+      <div class="cnt" id="ed_cnt"></div>
+      <div class="row" id="ed_tools">
+        <button class="btn sm ${s.d&&s.d[T]===2?'on':''}" data-act="done">${s.d&&s.d[T]===2?'✅ 完成':'完成にする'}</button>
+        <button class="btn sm" data-act="copytext">📋 コピー</button>
+        <button class="btn sm" data-act="namehead">名前から書き出す</button>
+        <button class="btn sm" data-act="iikae">🔄 言いかえ辞典</button>
+        <button class="btn sm" data-act="tobun">📚 文例集に保存</button>
+      </div>
+    </section>
+    <section class="card" id="ed_add"><h2>➕ 文を足す <span class="sub">タップでカーソルの位置に入ります</span></h2>
+      <div class="chips scroll">${cats().map(([k,ic,l])=>`<button class="chip ${ED.cat===k?'on':''}" data-act="cat" data-v="${k}">${ic} ${l}</button>`).join('')}</div>
+      ${ED.cat==='gaku'?`<div class="chips scroll" style="margin-top:8px">${subjList().map(([k,l])=>`<button class="chip ${ED.subj===k?'on':''}" data-act="subj" data-v="${k}" style="font-size:13px;padding:5px 10px">${l}</button>`).join('')}</div>`:''}
+      <div id="ed_list" style="margin-top:6px">${phraseList(s)}</div>
+    </section>
+    <section class="card" id="ed_checkcard"><h2>🔍 自動チェック</h2><div id="ed_check"></div></section>
+    ${prevs.length?`<section class="card"><details class="prev"><summary>📖 ほかの学期の所見を見る</summary>${prevs.map(n=>`<div class="small muted" style="margin-top:8px;font-weight:800">${termLabel(n)}</div><p>${esc(s.t[n])}</p>`).join('')}</details></section>`:''}`;
+}
+function phrasesFor(cat){
+  const std=BASE.filter(p=>p.c===cat&&(cat!=='gaku'||p.sub==='*'||p.sub===ED.subj));
+  const mine=S.my.filter(p=>p.c===cat);
+  return mine.concat(std);
+}
+function phraseList(stu){
+  const L=phrasesFor(ED.cat);
+  const others=S.st.filter(x=>!stu||x.id!==stu.id);
+  return L.map(p=>{const t=fill(p.s,ED.subj);const used=others.filter(o=>textOf(o).includes(t)).length;
+    return `<button class="ph" data-act="ins" data-id="${p.id}"><span class="plus">＋</span><span class="t">${esc(t)}${p.src==='me'?'<span class="src me">わたし</span>':p.src==='recv'?'<span class="src recv">もらった</span>':''}</span><span class="u ${used?'used':''}">${used?used+'人で使用':''}</span></button>`}).join('')||'<div class="empty">この分類の文例はまだありません。</div>';
+}
+function afterEditor(){
+  const ta=$('#ed_text');if(!ta)return;
+  const keep=()=>{ED.caret=ta.selectionStart};
+  ['keyup','click','select','blur'].forEach(ev=>ta.addEventListener(ev,keep));
+  ta.addEventListener('input',()=>{const s=getStu(S.cur);if(!s)return;s.t=s.t||{};s.t[S.set.term]=ta.value;if(s.d&&s.d[S.set.term]===2&&!ta.value.trim())s.d[S.set.term]=0;keep();if(s.id!=='demo')saveSoon();updateEditorInfo()});
+  updateEditorInfo();
+}
+function autosize(){const ta=$('#ed_text');if(!ta)return;ta.style.height='auto';ta.style.height=Math.max(170,ta.scrollHeight+4)+'px'}
+function updateEditorInfo(){
+  const s=getStu(S.cur);if(!s)return;autosize();
+  const t=textOf(s),n=len(t),mn=S.set.min,mx=S.set.max;
+  const cls=n>mx?'hi':n>=mn?'ok':'lo';
+  $('#ed_cnt').innerHTML=`<span class="n ${cls}">${n}</span>字 <span class="bar"><i style="width:${Math.min(100,n/mx*100)}%;background:${n>mx?'var(--r)':n>=mn?'var(--g)':'var(--o)'}"></i></span><span class="small muted">目安 ${mn}〜${mx}字</span>`;
+  const R=checks(t,s);
+  $('#ed_check').innerHTML=!t.trim()?'<div class="empty">書きはじめると、字数・言葉づかい・表記・文末・ほかの子との文の重なりを自動でチェックします。</div>'
+    :R.length?R.map(([lv,msg,fx])=>`<div class="ck ${lv}"><span class="ic">${lv==='ng'?'⛔':lv==='warn'?'⚠️':'💡'}</span><span>${esc(msg)}${fx?' <button class="link small" data-act="fixhyoki">まとめて直す</button>':''}</span></div>`).join('')
+    :'<div class="okmsg">✅ 気になるところはありません</div>';
+}
+function insertText(ins){
+  const ta=$('#ed_text'),s=getStu(S.cur);if(!ta||!s)return;
+  const v=ta.value,pos=ED.caret==null||ED.caret>v.length?v.length:ED.caret;
+  const nv=v.slice(0,pos)+ins+v.slice(pos);
+  ta.value=nv;s.t=s.t||{};s.t[S.set.term]=nv;ED.caret=pos+ins.length;
+  if(s.id!=='demo')save();updateEditorInfo();
+  $('#ed_list').innerHTML=phraseList(s);
+  toast(`入れました（${len(nv)}字）`);
+}
+function viewBun(){
+  return `<section class="card" id="bunhead"><h2>📚 文例集 <span class="sub">標準 ${BASE.length}・わたし ${S.my.filter(p=>p.src==='me').length}・もらった ${S.my.filter(p=>p.src==='recv').length}</span></h2>
+    <div class="seg">${[['std','標準'],['me','わたしの'],['recv','もらった']].map(([k,l])=>`<button class="${BF.src===k?'on':''}" data-act="bsrc" data-v="${k}">${l}</button>`).join('')}</div>
+    <div class="chips scroll" style="margin-top:10px"><button class="chip ${BF.cat==='all'?'on':''}" data-act="bcat" data-v="all">すべて</button>${cats().map(([k,ic,l])=>`<button class="chip ${BF.cat===k?'on':''}" data-act="bcat" data-v="${k}">${ic} ${l}</button>`).join('')}</div>
+    <input class="searchbox" id="b_q" placeholder="ことばでさがす（例：粘り強く）" value="${esc(BF.q)}">
+    <div class="row" style="margin-top:6px"><button class="btn sm" data-act="badd">＋ 自分の文例を書く</button></div>
+  </section>
+  <section class="card"><div id="bunlist">${bunList()}</div></section>`;
+}
+function bunList(){
+  let L=BF.src==='std'?BASE:S.my.filter(p=>p.src===BF.src);
+  if(BF.cat!=='all')L=L.filter(p=>p.c===BF.cat);
+  if(BF.q.trim())L=L.filter(p=>p.s.includes(BF.q.trim()));
+  if(!L.length)return `<div class="empty">${BF.src==='me'?'まだありません。所見の画面の「文例集に保存」や、上の「自分の文例を書く」で増やせます。':BF.src==='recv'?'まだありません。同僚の先生から共有リンクやファイルをもらうと、ここに入ります。':'見つかりませんでした。'}</div>`;
+  return L.map(p=>`<div class="bun"><div class="t">${esc(p.src==='std'?fillDisp(p.s):p.s)}</div>
+    <div class="m">${catLabel(p.c)}${p.src==='std'&&p.sub&&p.sub!=='*'?'・'+esc(subjLabel(p.sub)):''}${p.from?'・'+esc(p.from)+' から':''}<span class="sp"></span>
+    ${p.src==='std'?`<button class="btn sm" data-act="bcopy" data-id="${p.id}">わたしの文例にして直す</button>`:`<button class="btn sm" data-act="bedit" data-id="${p.id}">直す</button><button class="btn sm ghost" data-act="bdel" data-id="${p.id}">消す</button>`}</div></div>`).join('');
+}
+function viewShare(){
+  const L=S.my;
+  return `<section class="card" id="sendcard"><h2>📤 文例を送る</h2>
+    <div class="small muted">えらんだ文例を、1本のリンク（またはQRコード・ファイル）にして送ります。文例はリンクそのものに入るので、どこかのサーバーに保存されることはありません。名前は自動で「〇〇」に置きかえます。</div>
+    ${L.length?`<div class="row" style="margin-top:10px"><button class="btn sm ghost" data-act="selall">すべてえらぶ</button><button class="btn sm ghost" data-act="selnone">えらばない</button><span class="small muted" id="selcnt">${SEL.size}件えらんでいます</span></div>
+      <div class="scrollbox">${L.map(p=>`<label class="sel"><input type="checkbox" class="selp" data-id="${p.id}" ${SEL.has(p.id)?'checked':''}><span><span class="c">${catLabel(p.c)}${p.src==='recv'?'・もらった':''}</span>${esc(p.s)}</span></label>`).join('')}</div>
+      <div class="field"><label for="sh_from">送る人の名前（なくてもOK）<span class="hint">例：5年担任 山田、〇〇小 5年部</span></label><input type="text" id="sh_from" maxlength="30" value="${esc(S.set.author)}"></div>
+      <div style="text-align:center;margin-top:8px"><button class="btn main" data-act="mklink">🔗 共有リンクを作る</button></div>`
+    :'<div class="empty" style="margin-top:8px">送れる文例がまだありません。所見の画面の「📚 文例集に保存」や、文例集の「自分の文例を書く」で、自分の文例を増やしましょう。</div>'}
+  </section>
+  <section class="card" id="recvcard"><h2>📥 受けとる</h2>
+    <div class="small muted">もらったリンク（またはコード）を貼りつけるか、ファイルを開きます。ホーム画面に追加したアプリで使っている人は、リンクをここに貼りつけてください。</div>
+    <textarea class="code" id="r_code" placeholder="https://zoemon-lab.github.io/shoken-maker/#s=…" style="margin-top:8px"></textarea>
+    <div class="row" style="margin-top:8px"><button class="btn main" data-act="recv">取りこむ</button><button class="btn" data-act="openfile">📂 ファイルを開く</button></div>
+    <input type="file" id="r_file" accept="application/json,.json" class="hide">
+  </section>
+  <section class="card" id="checkcard"><h2>🖨️ 点検用一覧（校内用）</h2>
+    <div class="small muted">学年主任・管理職に見てもらうための一覧です。名前を入れるかどうかを選べます。</div>
+    <div class="field"><label>名前</label><div class="seg"><button class="${PRTNAME?'on':''}" data-act="prtname" data-v="1">入れる</button><button class="${PRTNAME?'':'on'}" data-act="prtname" data-v="0">番号だけ（文中の名前も〇〇に）</button></div></div>
+    <div class="row"><button class="btn" data-act="prt">🖨️ 印刷</button><button class="btn" data-act="csv">CSVで保存</button><button class="btn" data-act="copyall">📋 まとめてコピー</button></div>
+  </section>`;
+}
+function viewSet(){
+  const s=S.set;
+  return `<section class="card" id="setschool"><h2>🏫 学校・学期</h2>
+    <div class="field"><label>学校</label><div class="seg"><button class="${s.school==='es'?'on':''}" data-act="school" data-v="es">小学校</button><button class="${s.school==='jhs'?'on':''}" data-act="school" data-v="jhs">中学校</button></div></div>
+    <div class="field"><label for="s_grade">学年・組</label><div class="row"><select id="s_grade" data-s="grade">${[1,2,3,4,5,6].slice(0,s.school==='es'?6:3).map(g=>`<option value="${g}" ${+s.grade===g?'selected':''}>${g}年</option>`).join('')}</select><input type="text" id="s_cls" data-s="cls" maxlength="6" value="${esc(s.cls)}" style="width:70px" aria-label="組">組</div></div>
+    <div class="field"><label>学期</label><div class="seg"><button class="${s.terms===3?'on':''}" data-act="terms" data-v="3">3学期制</button><button class="${s.terms===2?'on':''}" data-act="terms" data-v="2">2学期制</button></div></div>
+    <div class="field"><label>今書いている学期<span class="hint">学期ごとに所見を分けて保存します。前の学期の所見も見られます。</span></label><div class="seg">${Array.from({length:s.terms},(_,i)=>i+1).map(n=>`<button class="${s.term===n?'on':''}" data-act="term" data-v="${n}">${termLabel(n)}</button>`).join('')}</div></div>
+  </section>
+  <section class="card" id="setwrite"><h2>✏️ 書き方</h2>
+    <div class="field"><label>字数の目安</label><div class="row"><input type="number" data-s="min" min="10" max="2000" value="${s.min}" style="width:80px" aria-label="最小">〜<input type="number" data-s="max" min="10" max="2000" value="${s.max}" style="width:80px" aria-label="最大">字</div></div>
+    <div class="field"><label for="s_hon">「名前から書き出す」の呼び方</label><select id="s_hon" data-s="hon">${['さん','くん','君','（なし）'].map(h=>`<option ${s.hon===h?'selected':''}>${h}</option>`).join('')}</select></div>
+    <div class="field"><label for="s_hyoki">表記の目安もチェック<span class="hint">「出来る→できる」など、公用文の書き方</span></label><input type="checkbox" id="s_hyoki" data-s="hyoki" ${s.hyoki?'checked':''} style="width:24px;height:24px"></div>
+  </section>
+  <section class="card" id="setdist"><h2>📣 使い方・配る</h2><div class="row"><button class="btn" data-act="tour">使い方ツアー</button><button class="btn" data-act="dist">同僚の先生に配る</button></div></section>
+  <section class="card" id="setdata"><h2>🔒 データ</h2>
+    <div class="small muted">名簿・所見・文例は、この端末の中だけに保存され、どこにも送信されません。機種変更のときはバックアップを保存して、新しい端末で戻してください。バックアップには名前と所見が入るので、扱いに気をつけてください。</div>
+    <div class="row" style="margin-top:10px"><button class="btn" data-act="backup">バックアップを保存</button><button class="btn" data-act="restore">戻す</button><button class="btn ghost" data-act="wipe">すべて消す</button></div>
+    <input type="file" id="s_file" accept="application/json,.json" class="hide">
+  </section>
+  <div class="small muted" style="text-align:center">ショケンメーカー v1.0 ・ zoemon-lab</div>`;
+}
+
+/* ================= 名簿 ================= */
+function openRoster(){
+  const bg=sheet(`<h3>👥 名簿を入れる</h3>
+    <div class="small muted">1行に1人。「番号 名前」の形で貼りつけてください（Excelからのコピーもそのまま使えます）。名前を入れずに、番号だけでもOKです。</div>
+    <textarea class="code" id="ro_t" style="min-height:180px;margin-top:8px" placeholder="1 青木 さくら&#10;2 井上 はると&#10;3 上田 みお"></textarea>
+    <div class="row" style="margin-top:6px"><span class="small muted">または</span><input type="number" id="ro_n" min="1" max="60" placeholder="人数" style="width:80px;border:2px solid var(--line);border-radius:12px;padding:6px 8px;background:var(--card)"><span class="small muted">人分の番号だけ作る</span></div>
+    ${S.st.length?`<div class="field"><label>今の名簿（${S.st.length}人）</label><div class="seg"><button class="on" data-m="add">あとに足す</button><button data-m="rep">入れかえる</button></div></div>`:''}
+    <div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn ghost" id="ro_no">やめる</button><button class="btn main" id="ro_ok">入れる</button></div>`);
+  let mode='add';
+  bg.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;bg.querySelectorAll('[data-m]').forEach(x=>x.classList.toggle('on',x===b))});
+  bg.querySelector('#ro_no').onclick=()=>bg.remove();
+  bg.querySelector('#ro_ok').onclick=()=>{
+    const lines=bg.querySelector('#ro_t').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+    const cnt=parseInt(bg.querySelector('#ro_n').value)||0;
+    let list=[];
+    if(lines.length){let auto=(mode==='add'?Math.max(0,...S.st.map(s=>s.no||0)):0);
+      lines.forEach(l=>{const m=l.match(/^(\d{1,3})[\s\t.、,，:：番]*(.*)$/);let no,name;if(m){no=+m[1];name=m[2]}else{no=++auto;name=l}if(m)auto=Math.max(auto,no);name=name.replace(/\t+/g,' ').replace(/[,，].*$/,'').trim().slice(0,30);list.push({no,name})})}
+    else if(cnt>0&&cnt<=60){const base=mode==='add'?Math.max(0,...S.st.map(s=>s.no||0)):0;for(let i=1;i<=cnt;i++)list.push({no:base+i,name:''})}
+    if(!list.length){toast('名簿を貼りつけるか、人数を入れてください');return}
+    if(mode==='rep'){if(S.st.some(s=>Object.values(s.t||{}).some(Boolean))&&!confirm('今の名簿と、書いた所見がすべて消えます。入れかえますか？'))return;S.st=[]}
+    list.forEach(x=>S.st.push({id:uid(),no:x.no,name:x.name,t:{},d:{}}));
+    save();bg.remove();render();toast(`${list.length}人を入れました`);
+  };
+}
+function openEditStu(s){
+  const bg=sheet(`<h3>名簿を直す</h3>
+    <div class="field"><label>番号</label><input type="number" id="es_no" min="1" max="999" value="${s.no}"></div>
+    <div class="field"><label>名前</label><input type="text" id="es_name" maxlength="30" value="${esc(s.name)}"></div>
+    <div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn ghost" id="es_del">この人を消す</button><button class="btn main" id="es_ok">保存</button></div>`);
+  bg.querySelector('#es_ok').onclick=()=>{s.no=parseInt(bg.querySelector('#es_no').value)||s.no;s.name=bg.querySelector('#es_name').value.trim();save();bg.remove();render()};
+  bg.querySelector('#es_del').onclick=()=>{if(!confirm('この人と、書いた所見を消しますか？'))return;S.st=S.st.filter(x=>x.id!==s.id);S.cur=null;save();bg.remove();render()};
+}
+
+/* ================= 文例の追加・保存 ================= */
+function openPhraseEdit(p,initText,initCat){
+  const isNew=!p;
+  const bg=sheet(`<h3>${isNew?'📚 文例集に保存':'文例を直す'}</h3>
+    <div class="small muted">ほかの子にも使えるように、その子だけのこと（名前・具体的なできごと）は書きかえておくと便利です。名前は自動で「〇〇」にしています。</div>
+    <textarea class="code" id="pe_t" style="min-height:130px;margin-top:8px;font-size:15px">${esc(p?p.s:initText||'')}</textarea>
+    <div class="chips" style="margin-top:8px">${cats().map(([k,ic,l])=>`<button class="chip ${(p?p.c:initCat||ED.cat)===k?'on':''}" data-c="${k}">${ic} ${l}</button>`).join('')}</div>
+    <div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn ghost" id="pe_no">やめる</button><button class="btn main" id="pe_ok">保存</button></div>`);
+  let cat=p?p.c:initCat||ED.cat;
+  bg.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{cat=b.dataset.c;bg.querySelectorAll('[data-c]').forEach(x=>x.classList.toggle('on',x===b))});
+  bg.querySelector('#pe_no').onclick=()=>bg.remove();
+  bg.querySelector('#pe_ok').onclick=()=>{
+    const a=anon(bg.querySelector('#pe_t').value.trim());if(!a.text){toast('文を入れてください');return}
+    if(p){p.s=a.text.slice(0,600);p.c=cat}else S.my.unshift({id:'m'+uid(),c:cat,s:a.text.slice(0,600),src:'me',at:Date.now()});
+    save();bg.remove();render();toast(a.count?`名前を「〇〇」にして保存しました`:'文例集に保存しました');
+  };
+}
+
+/* ================= 共有（リンク・QR・ファイル） ================= */
+const b64u={
+  enc(bytes){let s='';for(let i=0;i<bytes.length;i+=8192)s+=String.fromCharCode.apply(null,bytes.subarray(i,i+8192));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')},
+  dec(str){str=str.replace(/-/g,'+').replace(/_/g,'/');while(str.length%4)str+='=';const b=atob(str),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+};
+async function packCode(obj){
+  const raw=new TextEncoder().encode(JSON.stringify(obj));
+  if(window.CompressionStream){try{const cs=new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate-raw'));const z=new Uint8Array(await new Response(cs).arrayBuffer());return 'z'+b64u.enc(z)}catch(_){}}
+  return 'u'+b64u.enc(raw);
+}
+async function unpackCode(code){
+  code=String(code||'').trim();
+  const m=code.match(/#s=([A-Za-z0-9_\-]+)/);if(m)code=m[1];
+  code=code.replace(/^s=/,'').replace(/\s+/g,'');
+  const kind=code[0],bytes=b64u.dec(code.slice(1));
+  let raw;
+  if(kind==='z'){const ds=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));raw=new Uint8Array(await new Response(ds).arrayBuffer())}
+  else if(kind==='u')raw=bytes;else throw new Error('bad');
+  return JSON.parse(new TextDecoder().decode(raw));
+}
+function cleanPkt(o){
+  if(!o||!Array.isArray(o.p))throw new Error('bad');
+  const keys=CATS.map(c=>c[0]);
+  return {from:String(o.from||'').slice(0,30),title:String(o.title||'').slice(0,40),
+    p:o.p.slice(0,500).map(x=>({c:keys.includes(x&&x.c)?x.c:'gaku',s:String(x&&x.s||'').slice(0,600).trim()})).filter(x=>x.s)};
+}
+async function makeShare(){
+  const list=S.my.filter(p=>SEL.has(p.id));
+  if(!list.length){toast('送る文例をえらんでください');return}
+  const from=($('#sh_from')?.value||'').trim().slice(0,30);S.set.author=from;save();
+  let hidden=0;
+  const pkt={v:1,from,p:list.map(p=>{const a=anon(p.s);hidden+=a.count;return {c:p.c,s:a.text}})};
+  const code=await packCode(pkt),link=APP_URL+'#s='+code;
+  let qr='';try{qr=qrSVG(link,'','共有リンクのQRコード')}catch(_){}
+  const bg=sheet(`<h3>🔗 共有リンクができました</h3>
+    <div class="small muted">${list.length}件の文例が入っています。${hidden?`<b>名前を${hidden}か所「〇〇」にしました。</b>`:''}送る前に、住所・病気・家庭のことなど、子どもや家庭がわかる内容が入っていないか確かめてください。</div>
+    ${qr?`<div class="qrbig">${qr}</div><div class="small muted" style="text-align:center">となりの先生に、その場で読みとってもらえます</div>`:'<div class="note" style="margin:10px 0">文例が多いのでQRコードには入りきりません。リンクかファイルで送ってください（QRは数件までが目安です）。</div>'}
+    <div class="row center" style="margin-top:12px"><button class="btn main" id="sl_share">リンクを送る</button><button class="btn" id="sl_copy">コピー</button><button class="btn" id="sl_file">💾 ファイルで保存</button></div>
+    <div class="small muted" style="margin-top:10px;text-align:center">リンクの長さ：${link.length.toLocaleString()}文字。学年のチャットやメールにそのまま貼れます。</div>
+    <div style="text-align:center;margin-top:8px"><button class="btn ghost sm" id="sl_close">とじる</button></div>`);
+  const text=`所見の文例を${list.length}件送ります（ショケンメーカー）${from?'／'+from:''}\n${link}`;
+  bg.querySelector('#sl_close').onclick=()=>bg.remove();
+  bg.querySelector('#sl_copy').onclick=()=>copyText(text,'リンクをコピーしました');
+  bg.querySelector('#sl_share').onclick=async()=>{if(navigator.share){try{await navigator.share({title:'所見の文例',text:`所見の文例を${list.length}件送ります（ショケンメーカー）`,url:link})}catch(_){}}else copyText(text,'リンクをコピーしました')};
+  bg.querySelector('#sl_file').onclick=()=>download(new Blob([JSON.stringify({app:'shoken-maker',...pkt},null,1)],{type:'application/json'}),`shoken-bunrei-${dstr()}.json`);
+}
+function openImport(o){
+  let pkt;try{pkt=cleanPkt(o)}catch(_){toast('読みこめませんでした。リンクが途中で切れていないか確かめてください');return}
+  if(!pkt.p.length){toast('文例が入っていませんでした');return}
+  const have=new Set(S.my.map(p=>p.s).concat(BASE.map(p=>p.s)));
+  const bg=sheet(`<h3>📥 文例を受けとる</h3>
+    <div class="small muted">${pkt.from?esc(pkt.from)+' から、':''}${pkt.p.length}件の文例が届いています。取りこむものをえらんでください。</div>
+    <div class="scrollbox">${pkt.p.map((p,i)=>`<label class="sel"><input type="checkbox" data-i="${i}" ${have.has(p.s)?'':'checked'}><span><span class="c">${catLabel(p.c)}${have.has(p.s)?'・もう持っています':''}</span>${esc(p.s)}</span></label>`).join('')}</div>
+    <div class="row" style="justify-content:flex-end"><button class="btn ghost" id="im_no">やめる</button><button class="btn main" id="im_ok">取りこむ</button></div>`);
+  bg.querySelector('#im_no').onclick=()=>bg.remove();
+  bg.querySelector('#im_ok').onclick=()=>{
+    const pick=[...bg.querySelectorAll('input[data-i]:checked')].map(x=>pkt.p[+x.dataset.i]).filter(p=>!have.has(p.s));
+    pick.reverse().forEach(p=>S.my.unshift({id:'r'+uid(),c:p.c,s:p.s,src:'recv',from:pkt.from,at:Date.now()}));
+    save();bg.remove();BF.src='recv';BF.cat='all';S.tab='bun';render();scrollTo(0,0);toast(`${pick.length}件を「もらった」文例に入れました`);
+  };
+}
+async function importCode(code){try{openImport(await unpackCode(code))}catch(_){toast('読みこめませんでした。リンクが途中で切れていないか確かめてください')}}
+
+/* ================= 点検用一覧・書き出し ================= */
+function printList(){
+  const T=S.set.term,L=sorted();
+  if(!L.length){toast('名簿がまだありません');return}
+  $('#print').innerHTML=`<div class="tenken"><h1>${esc(clsLabel())} ${termLabel(T)}の所見（点検用）</h1>
+    <div class="meta">印刷日：${new Date().toLocaleDateString('ja-JP')}　字数の目安：${S.set.min}〜${S.set.max}字　※校内での点検用です。取り扱いに注意してください。</div>
+    <table><thead><tr><th style="width:9mm">番号</th>${PRTNAME?'<th style="width:26mm">名前</th>':''}<th>所見</th><th style="width:11mm">字数</th><th style="width:14mm">確認</th></tr></thead><tbody>
+    ${L.map(s=>{const t=textOf(s);return `<tr><td class="c">${s.no}</td>${PRTNAME?`<td>${esc(s.name)}</td>`:''}<td>${esc(PRTNAME?t:anon(t).text)||'（未記入）'}</td><td class="c">${t?len(t):''}</td><td></td></tr>`}).join('')}
+    </tbody></table></div>`;
+  setTimeout(()=>window.print(),50);
+}
+function downloadCSV(){
+  const T=S.set.term,rows=[['番号','名前','所見','字数','状態']];
+  sorted().forEach(s=>{const t=textOf(s);rows.push([s.no,PRTNAME?s.name:'',PRTNAME?t:anon(t).text,t?len(t):'',s.d&&s.d[T]===2?'完成':t?'作成中':'未着手'])});
+  const csv='﻿'+rows.map(r=>r.map(x=>{const v=String(x);return /[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\r\n');
+  download(new Blob([csv],{type:'text/csv'}),`shoken-${S.set.grade}nen-${termLabel(T)}.csv`);
+}
+function copyAll(){
+  const T=S.set.term;
+  const t=sorted().map(s=>`${s.no}${PRTNAME&&s.name?' '+s.name:''}\n${(PRTNAME?textOf(s):anon(textOf(s)).text)||'（未記入）'}`).join('\n\n');
+  copyText(t,'全員分をコピーしました');
+}
+
+/* ================= 共通の部品 ================= */
+function sheet(html){
+  const bg=document.createElement('div');bg.className='sheet-bg';bg.innerHTML=`<div class="sheet">${html}</div>`;
+  bg.addEventListener('click',e=>{if(e.target===bg)bg.remove()});document.body.appendChild(bg);return bg;
+}
+let toastT=0;
+function toast(m){document.querySelectorAll('.toast').forEach(x=>x.remove());const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);clearTimeout(toastT);toastT=setTimeout(()=>t.remove(),2600)}
+function confetti(ch=['✏️','🎉','✨','💚','⭐']){
+  const box=document.createElement('div');box.className='confetti';
+  for(let i=0;i<40;i++){const s=document.createElement('i');s.textContent=ch[i%ch.length];s.style.left=Math.random()*100+'vw';s.style.animationDuration=(2+Math.random()*2)+'s';s.style.animationDelay=Math.random()*.6+'s';s.style.fontSize=(18+Math.random()*20)+'px';box.appendChild(s)}
+  document.body.appendChild(box);setTimeout(()=>box.remove(),4800);
+}
+async function copyText(t,msg){try{await navigator.clipboard.writeText(t);toast(msg)}catch(_){prompt('コピーしてください',t)}}
+function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+function dstr(){const d=new Date();return `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`}
+function openIikae(){
+  const bg=sheet(`<h3>🔄 言いかえ辞典</h3><div class="small muted">気になる姿を、よさとして書くための言葉です。「入れる」でカーソルの位置に入ります。</div>
+    <input class="searchbox" id="ik_q" placeholder="さがす（例：落ち着き）"><div id="ik_l"></div>`);
+  const draw=()=>{const q=bg.querySelector('#ik_q').value.trim();
+    bg.querySelector('#ik_l').innerHTML=IIKAE.filter(([a,b])=>!q||a.includes(q)||b.includes(q)).map(([a,b],i)=>`<div class="ik"><div class="neg">${esc(a)} →</div><div class="pos">${esc(b)}</div>${S.cur?`<button class="btn sm" data-k="${IIKAE.findIndex(x=>x[0]===a)}">入れる</button>`:''}</div>`).join('')||'<div class="empty">見つかりませんでした</div>'};
+  draw();bg.querySelector('#ik_q').addEventListener('input',draw);
+  bg.querySelector('#ik_l').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const t=IIKAE[+b.dataset.k][1].replace(/^（今後）/,'');bg.remove();insertText(t)});
+}
+
+/* ================= 入力 ================= */
+document.addEventListener('click',e=>{
+  const tb=e.target.closest('[data-tab]');
+  if(tb&&!e.target.closest('#tour')){S.tab=tb.dataset.tab;if(S.tab!=='list')S.cur=S.cur==='demo'?null:S.cur;save();render();scrollTo(0,0);return}
+  const b=e.target.closest('[data-act]');if(!b||e.target.closest('.sheet-bg')||e.target.closest('#tour'))return;
+  const a=b.dataset.act,v=b.dataset.v,id=b.dataset.id;
+  const L=sorted(),cur=S.cur?getStu(S.cur):null;
+  switch(a){
+    case 'roster':openRoster();break;
+    case 'gotab':S.tab=v;save();render();scrollTo(0,0);break;
+    case 'open':S.cur=id;ED.caret=null;save();render();scrollTo(0,0);break;
+    case 'back':S.cur=null;save();render();break;
+    case 'prevst':case 'nextst':{const i=L.findIndex(x=>x.id===S.cur)+(a==='nextst'?1:-1);if(L[i]){S.cur=L[i].id;ED.caret=null;save();render();scrollTo(0,0)}break}
+    case 'cat':ED.cat=v;render();$('#ed_add')?.scrollIntoView({block:'start'});break;
+    case 'subj':ED.subj=v;render();$('#ed_add')?.scrollIntoView({block:'start'});break;
+    case 'ins':{const p=BASE.find(x=>x.id===id)||S.my.find(x=>x.id===id);if(p)insertText(fill(p.s,ED.subj));break}
+    case 'done':{if(!cur)break;const T=S.set.term;cur.d=cur.d||{};
+      if(cur.d[T]===2){cur.d[T]=0}else{if(!textOf(cur).trim()){toast('まだ何も書いていません');break}if(issueCount(cur)&&!confirm('⛔のチェックが残っています。このまま完成にしますか？'))break;cur.d[T]=2;
+        const all=S.st.length&&S.st.every(s=>s.d&&s.d[T]===2);if(cur.id!=='demo'){save();if(all){confetti();toast('🎉 全員分の所見ができました！ おつかれさまでした')}else{const nx=L[L.findIndex(x=>x.id===cur.id)+1];toast(nx?'完成！ 次の人へ進みます':'完成！');if(nx){S.cur=nx.id;ED.caret=null;render();scrollTo(0,0);break}}}}
+      if(cur.id!=='demo')save();render();break}
+    case 'copytext':if(cur)copyText(textOf(cur),'所見をコピーしました（校務システムに貼りつけられます）');break;
+    case 'namehead':{if(!cur)break;if(!cur.name){toast('名簿に名前が入っていません');break}const hon=S.set.hon==='（なし）'?'':S.set.hon;const first=cur.name.split(/[\s　]+/).pop();ED.caret=0;insertText(`${first}${hon}は、`);break}
+    case 'iikae':openIikae();break;
+    case 'tobun':{if(!cur)break;const ta=$('#ed_text');const sel=ta&&ta.selectionEnd>ta.selectionStart?ta.value.slice(ta.selectionStart,ta.selectionEnd):textOf(cur);if(!sel.trim()){toast('保存する文がありません');break}openPhraseEdit(null,anon(sel.trim()).text,ED.cat);break}
+    case 'fixhyoki':{if(!cur)break;let t=textOf(cur);HYOKI.forEach(([re,,to])=>{re.lastIndex=0;t=t.replace(re,to)});cur.t[S.set.term]=t;$('#ed_text').value=t;if(cur.id!=='demo')save();updateEditorInfo();toast('表記を直しました');break}
+    case 'editstu':if(cur&&cur.id!=='demo')openEditStu(cur);break;
+    case 'bsrc':BF.src=v;render();break;
+    case 'bcat':BF.cat=v;render();break;
+    case 'badd':openPhraseEdit(null,'',BF.cat==='all'?'gaku':BF.cat);break;
+    case 'bedit':{const p=S.my.find(x=>x.id===id);if(p)openPhraseEdit(p);break}
+    case 'bdel':{if(!confirm('この文例を消しますか？'))break;S.my=S.my.filter(x=>x.id!==id);SEL.delete(id);save();render();break}
+    case 'bcopy':{const p=BASE.find(x=>x.id===id);if(p)openPhraseEdit(null,p.s.replace(/\{教科\}/g,p.sub&&p.sub!=='*'?subjLabel(p.sub):'【教科】').replace(/\{次\}/g,nextTerm()),p.c);break}
+    case 'selall':S.my.forEach(p=>SEL.add(p.id));render();break;
+    case 'selnone':SEL.clear();render();break;
+    case 'mklink':makeShare();break;
+    case 'recv':{const c=$('#r_code').value.trim();if(!c){toast('リンクを貼りつけてください');break}importCode(c);break}
+    case 'openfile':$('#r_file').click();break;
+    case 'prtname':PRTNAME=v==='1';render();break;
+    case 'prt':printList();break;
+    case 'csv':downloadCSV();break;
+    case 'copyall':copyAll();break;
+    case 'school':S.set.school=v;S.set.grade=Math.min(+S.set.grade,v==='es'?6:3);if(!subjList().some(x=>x[0]===ED.subj))ED.subj='kokugo';if(v==='es'&&ED.cat==='bu')ED.cat='gaku';save();render();break;
+    case 'terms':S.set.terms=+v;S.set.term=Math.min(S.set.term,+v);save();render();break;
+    case 'term':S.set.term=+v;save();render();toast(`${termLabel(+v)}の所見に切りかえました`);break;
+    case 'tour':startTour();break;
+    case 'dist':openDist();break;
+    case 'backup':download(new Blob([JSON.stringify({app:'shoken-maker-backup',...S})],{type:'application/json'}),`shoken-maker-backup-${dstr()}.json`);toast('名前と所見が入っています。取り扱いに気をつけてください');break;
+    case 'restore':$('#s_file').click();break;
+    case 'wipe':if(confirm('名簿・所見・文例・設定をすべて消します。元に戻せません。よろしいですか？')){localStorage.removeItem(KEY);S=load();save();render();openWelcome()}break;
+  }
+});
+document.addEventListener('input',e=>{
+  if(e.target.id==='b_q'){BF.q=e.target.value;$('#bunlist').innerHTML=bunList()}
+});
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.classList.contains('selp')){t.checked?SEL.add(t.dataset.id):SEL.delete(t.dataset.id);const c=$('#selcnt');if(c)c.textContent=`${SEL.size}件えらんでいます`;return}
+  const k=t.dataset.s;
+  if(k){
+    if(k==='hyoki')S.set.hyoki=t.checked;
+    else if(k==='grade')S.set.grade=+t.value;
+    else if(k==='cls'||k==='hon')S.set[k]=t.value.trim()||(k==='hon'?'さん':'');
+    else{const n=parseInt(t.value);if(n>=10&&n<=2000){S.set[k]=n;if(S.set.min>S.set.max){const x=S.set.min;S.set.min=S.set.max;S.set.max=x}}else{t.value=S.set[k];toast('10〜2000の数で入れてください')}}
+    save();render();toast('保存しました');return;
+  }
+  if((t.id==='s_file'||t.id==='r_file')&&t.files[0]){
+    const isBackup=t.id==='s_file',r=new FileReader();
+    r.onload=()=>{try{const o=JSON.parse(r.result);
+      if(isBackup){if(!o||!Array.isArray(o.st))throw 0;if(!confirm(`バックアップ（${o.st.length}人・文例${(o.my||[]).length}件）で今のデータを置きかえます。よろしいですか？`))return;delete o.app;localStorage.setItem(KEY,JSON.stringify(o));S=load();render();toast('戻しました')}
+      else openImport(o)}catch(_){toast('このファイルは読みこめませんでした')}};
+    r.readAsText(t.files[0]);t.value='';
+  }
+});
+
+/* ================= はじめの案内 ================= */
+function openWelcome(){
+  let sc=S.set.school;
+  const bg=sheet(`<div style="text-align:center"><div style="width:96px;margin:0 auto">${penSVG('party')}</div>
+    <h3 style="font-size:23px;margin:6px 0 4px">ショケンメーカーへ ようこそ！</h3>
+    <div class="muted" style="font-weight:700">所見づくりを、もっと気楽に</div></div>
+    <div class="note" style="line-height:1.9;margin:12px 0;font-weight:600">✏️ 文例をタップして、所見を組み立てる<br>🔍 字数・言葉づかい・同じ文の使いすぎを自動チェック<br>🔄 気になる姿をよさに変える「言いかえ辞典」<br>🤝 自分の文例を、名前を外して同僚と共有</div>
+    <div class="field"><label>学校</label><div class="seg" id="w_sc"><button class="${sc==='es'?'on':''}" data-v="es">小学校</button><button class="${sc==='jhs'?'on':''}" data-v="jhs">中学校</button></div></div>
+    <div class="field"><label for="w_gr">学年</label><select id="w_gr" style="border:2px solid var(--line);border-radius:12px;padding:7px 10px;background:var(--card)"></select></div>
+    <div class="small muted" style="text-align:center;margin-top:6px">登録なし・無料。名前も所見も、この端末の中だけに保存されます。</div>
+    <div style="display:grid;gap:8px;margin-top:14px"><button class="btn main big" id="w_go">使い方を見てはじめる（1分）</button><button class="btn ghost" id="w_skip">説明はとばして、すぐ使う</button></div>`);
+  const gr=bg.querySelector('#w_gr');
+  const fillGr=()=>{gr.innerHTML=Array.from({length:sc==='es'?6:3},(_,i)=>`<option value="${i+1}" ${+S.set.grade===i+1?'selected':''}>${i+1}年</option>`).join('')};fillGr();
+  bg.querySelectorAll('#w_sc button').forEach(b=>b.onclick=()=>{sc=b.dataset.v;bg.querySelectorAll('#w_sc button').forEach(x=>x.classList.toggle('on',x===b));fillGr()});
+  const go=tour=>{S.set.school=sc;S.set.grade=+gr.value;S.set.ok=true;S.tab='list';save();bg.remove();render();if(tour)startTour();else toast('右上の「？」から、いつでも使い方を見られます')};
+  bg.querySelector('#w_go').onclick=()=>go(true);
+  bg.querySelector('#w_skip').onclick=()=>go(false);
+}
+
+/* ================= QRコード（外部の部品なし・自前で作る。型番1〜20） ================= */
+const QR=(()=>{
+  const EXP=new Array(512),LOG=new Array(256);
+  let x=1;for(let i=0;i<255;i++){EXP[i]=x;LOG[x]=i;x<<=1;if(x&256)x^=0x11d}
+  for(let i=255;i<512;i++)EXP[i]=EXP[i-255];
+  const mul=(a,b)=>a&&b?EXP[LOG[a]+LOG[b]]:0;
+  const gen=n=>{let g=[1];for(let i=0;i<n;i++){const ng=new Array(g.length+1).fill(0);for(let j=0;j<g.length;j++){ng[j]^=g[j];ng[j+1]^=mul(g[j],EXP[i])}g=ng}return g};
+  const rs=(data,n)=>{const g=gen(n),r=data.concat(new Array(n).fill(0));for(let i=0;i<data.length;i++){const c=r[i];if(c)for(let j=0;j<g.length;j++)r[i+j]^=mul(g[j],c)}return r.slice(data.length)};
+  // 誤り訂正レベルM：[1ブロックの訂正語数, [[ブロック数, データ語数], ...]]
+  const TBL=[null,[10,[[1,16]]],[16,[[1,28]]],[26,[[1,44]]],[18,[[2,32]]],[24,[[2,43]]],[16,[[4,27]]],[18,[[4,31]]],[22,[[2,38],[2,39]]],[22,[[3,36],[2,37]]],[26,[[4,43],[1,44]]],
+    [30,[[1,50],[4,51]]],[22,[[6,36],[2,37]]],[22,[[8,37],[1,38]]],[24,[[4,40],[5,41]]],[24,[[5,41],[5,42]]],[28,[[7,45],[3,46]]],[28,[[10,46],[1,47]]],[26,[[9,43],[4,44]]],[26,[[3,44],[11,45]]],[26,[[3,41],[13,42]]]];
+  const MAXV=20;
+  const align=v=>{if(v===1)return[];const n=Math.floor(v/7)+2,size=17+4*v,step=Math.ceil((v*4+4)/(n*2-2))*2,r=[6];for(let p=size-7;r.length<n;p-=step)r.splice(1,0,p);return r};
+  const MASK=[(x,y)=>(x+y)%2===0,(x,y)=>y%2===0,(x,y)=>x%3===0,(x,y)=>(x+y)%3===0,(x,y)=>(Math.floor(x/3)+Math.floor(y/2))%2===0,(x,y)=>x*y%2+x*y%3===0,(x,y)=>(x*y%2+x*y%3)%2===0,(x,y)=>((x+y)%2+x*y%3)%2===0];
+  function penalty(M){
+    const N=M.length;let p=0;const lines=[];
+    for(let y=0;y<N;y++)lines.push(M[y]);for(let x=0;x<N;x++)lines.push(M.map(r=>r[x]));
+    for(const L of lines){
+      let run=1;for(let i=1;i<=N;i++){if(i<N&&L[i]===L[i-1])run++;else{if(run>=5)p+=run-2;run=1}}
+      const s=L.map(b=>b?1:0).join('');
+      for(const pat of ['10111010000','00001011101']){let i=s.indexOf(pat);while(i>=0){p+=40;i=s.indexOf(pat,i+1)}}
+    }
+    for(let y=0;y<N-1;y++)for(let x=0;x<N-1;x++){const c=M[y][x];if(c===M[y][x+1]&&c===M[y+1][x]&&c===M[y+1][x+1])p+=3}
+    let dark=0;M.forEach(r=>r.forEach(b=>{if(b)dark++}));
+    p+=Math.floor(Math.abs(dark*20-N*N*10)/(N*N))*10;
+    return p;
+  }
+  function encode(text){
+    const bytes=[...new TextEncoder().encode(text)];
+    let v=1,cap=0;
+    for(;v<=MAXV;v++){cap=TBL[v][1].reduce((a,[c,d])=>a+c*d,0);if(4+(v<10?8:16)+bytes.length*8<=cap*8)break}
+    if(v>MAXV)throw new Error('QR: 文字が多すぎます');
+    const [ec,bl]=TBL[v];
+    const bits=[];const push=(val,len)=>{for(let i=len-1;i>=0;i--)bits.push((val>>i)&1)};
+    push(4,4);push(bytes.length,v<10?8:16);bytes.forEach(b=>push(b,8));
+    push(0,Math.min(4,cap*8-bits.length));while(bits.length%8)bits.push(0);
+    const data=[];for(let i=0;i<bits.length;i+=8)data.push(parseInt(bits.slice(i,i+8).join(''),2));
+    for(let p=0;data.length<cap;p++)data.push(p%2?0x11:0xEC);
+    const blocks=[];let k=0;for(const [c,d] of bl)for(let i=0;i<c;i++){blocks.push(data.slice(k,k+d));k+=d}
+    const ecs=blocks.map(b=>rs(b,ec)),out=[],maxD=Math.max(...blocks.map(b=>b.length));
+    for(let i=0;i<maxD;i++)blocks.forEach(b=>{if(i<b.length)out.push(b[i])});
+    for(let i=0;i<ec;i++)ecs.forEach(e=>out.push(e[i]));
+    const N=17+4*v;
+    const M=[...Array(N)].map(()=>Array(N).fill(false)),F=[...Array(N)].map(()=>Array(N).fill(false));
+    const set=(x,y,d)=>{M[y][x]=d;F[y][x]=true};
+    for(let i=0;i<N;i++){set(6,i,i%2===0);set(i,6,i%2===0)}
+    const finder=(cx,cy)=>{for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){const x=cx+dx,y=cy+dy;if(x<0||y<0||x>=N||y>=N)continue;const d=Math.max(Math.abs(dx),Math.abs(dy));set(x,y,d!==2&&d!==4)}};
+    finder(3,3);finder(N-4,3);finder(3,N-4);
+    const A=align(v);
+    for(const ay of A)for(const ax of A){
+      if((ax===6&&ay===6)||(ax===6&&ay===N-7)||(ax===N-7&&ay===6))continue;
+      for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)set(ax+dx,ay+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1);
+    }
+    if(v>=7){let r=v;for(let i=0;i<12;i++)r=(r<<1)^((r>>11)*0x1F25);const vb=(v<<12)|r;
+      for(let i=0;i<18;i++){const d=((vb>>i)&1)===1,a=N-11+i%3,b=Math.floor(i/3);set(a,b,d);set(b,a,d)}}
+    const format=(MM,mask)=>{
+      const s2=(x,y,d)=>{MM[y][x]=d;F[y][x]=true};
+      const dat=(0<<3)|mask;let r=dat;for(let i=0;i<10;i++)r=(r<<1)^((r>>9)*0x537);
+      const fb=((dat<<10)|r)^0x5412,b=i=>((fb>>i)&1)===1;
+      for(let i=0;i<=5;i++)s2(8,i,b(i));s2(8,7,b(6));s2(8,8,b(7));s2(7,8,b(8));
+      for(let i=9;i<15;i++)s2(14-i,8,b(i));
+      for(let i=0;i<8;i++)s2(N-1-i,8,b(i));
+      for(let i=8;i<15;i++)s2(8,N-15+i,b(i));
+      s2(8,N-8,true);
+    };
+    format(M,0);
+    const all=[];out.forEach(b=>{for(let j=7;j>=0;j--)all.push((b>>j)&1)});
+    let i=0;
+    for(let right=N-1;right>=1;right-=2){
+      if(right===6)right=5;
+      for(let vert=0;vert<N;vert++)for(let j=0;j<2;j++){
+        const x=right-j,up=((right+1)&2)===0,y=up?N-1-vert:vert;
+        if(!F[y][x]&&i<all.length){M[y][x]=all[i]===1;i++}
+      }
+    }
+    let best=null,bestP=Infinity;
+    for(let m=0;m<8;m++){
+      const T=M.map(r=>r.slice());
+      for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(!F[y][x]&&MASK[m](x,y))T[y][x]=!T[y][x];
+      format(T,m);const p=penalty(T);if(p<bestP){bestP=p;best=T}
+    }
+    return best;
+  }
+  return {encode};
+})();
+const QR_CACHE={};
+function qrSVG(text,cls='',label='ショケンメーカーのQRコード'){
+  if(!QR_CACHE[text]){
+    const M=QR.encode(text),N=M.length,q=4;let d='';
+    for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(M[y][x])d+=`M${x+q} ${y+q}h1v1h-1z`;
+    QR_CACHE[text]=`viewBox="0 0 ${N+2*q} ${N+2*q}" shape-rendering="crispEdges"><rect width="${N+2*q}" height="${N+2*q}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" class="${cls}" role="img" aria-label="${label}" ${QR_CACHE[text]}`;
+}
+
+/* ================= 配る（QR・リンク・チラシ） ================= */
+const SHARE_TEXT='通知表の所見づくりアプリ「ショケンメーカー」✏️ 文例をタップして組み立て、字数や言葉づかいを自動チェック。登録なし・データは自分の端末だけ。';
+function openDist(){
+  const bg=sheet(`<h3>📣 同僚の先生に配る</h3>
+    <div class="small muted">QRコードを見せるか、リンクを送るだけ。登録・ログインなし、無料で使えます。名簿や所見は、それぞれの端末の中だけに保存されます。</div>
+    <div class="qrbig">${qrSVG(APP_URL)}</div>
+    <div class="urlbox">${APP_URL}</div>
+    <div class="row center"><button class="btn main" id="d_share">リンクを送る</button><button class="btn" id="d_copy">コピー</button><button class="btn" id="d_fly">🖨️ A4チラシを印刷</button></div>
+    <div class="small muted" style="margin-top:12px;text-align:center">チラシは職員室・学年会・研修会でどうぞ。PDFに保存すれば、メールやチャットでも配れます。</div>
+    <div style="text-align:center;margin-top:8px"><button class="btn ghost sm" id="d_close">とじる</button></div>`);
+  bg.querySelector('#d_close').onclick=()=>bg.remove();
+  bg.querySelector('#d_copy').onclick=()=>copyText(`${SHARE_TEXT}\n${APP_URL}`,'紹介文とリンクをコピーしました');
+  bg.querySelector('#d_share').onclick=async()=>{if(navigator.share){try{await navigator.share({title:'ショケンメーカー',text:SHARE_TEXT,url:APP_URL})}catch(_){}}else bg.querySelector('#d_copy').click()};
+  bg.querySelector('#d_fly').onclick=()=>{bg.remove();printFlyer()};
+}
+function printFlyer(){
+  $('#print').innerHTML=`<div class="fly">
+    <div class="ftop">${penSVG('party')}
+      <div><div class="fcatch">先生のための 無料の所見づくりアプリ</div>
+      <div class="ftitle">ショケンメーカー</div>
+      <div class="fsub">通知表の所見づくりを、もっと気楽に。<br>小学校・中学校どちらの先生でも使えます。</div></div></div>
+    <div class="fgrid">
+      <div class="fcell"><b>✏️ 文例をタップして組み立て</b><span>学習・生活・係・行事・これから…教科ごとの文例をタップするだけ。学期に合わせて「3学期も」なども自動で。</span></div>
+      <div class="fcell"><b>🔍 自動チェック</b><span>字数、否定的な言葉、個人情報、表記、文末のくり返し、ほかの子と同じ文になっていないかを、その場でお知らせ。</span></div>
+      <div class="fcell"><b>🔄 言いかえ辞典</b><span>「落ち着きがない」→「好奇心が旺盛」など、気になる姿をよさとして書く言葉がすぐ見つかります。</span></div>
+      <div class="fcell"><b>🤝 文例を同僚と共有</b><span>自分の文例を、名前を外してリンク・QR・ファイルで共有。サーバーには保存されません。点検用一覧の印刷も。</span></div>
+    </div>
+    <div class="fbottom">${qrSVG(APP_URL)}
+      <div class="fsteps"><b>使い方は3ステップ</b><br>
+        ① スマホやパソコンでQRコード（URL）を開く<br>
+        ② 名簿を貼りつける（番号だけでもOK）<br>
+        ③ 一人ずつ、文例をタップして所見を書く
+        <div class="furl">${APP_URL}</div></div></div>
+    <div class="fnote"><span>無料</span><span>登録・ログインなし</span><span>名前も所見も自分の端末だけ（送信なし）</span><span>オフラインでも動く</span></div>
+    <div class="ffoot">はじめて開くと、使い方ツアーが案内します ✏️　#ショケンメーカー</div>
+  </div>`;
+  setTimeout(()=>window.print(),50);
+}
+window.addEventListener('afterprint',()=>{$('#print').innerHTML=''});
+
+/* ================= 使い方ツアー ================= */
+const TOUR=[
+  {tab:'list',sel:null,t:'ショケンメーカーの使い方',d:'1分で全部わかります。<br>「次へ」で進めてください。とちゅうでやめても、右上の「？」からいつでも見られます。'},
+  {tab:'list',sel:['#classcard'],t:'① クラスと進みぐあい',d:'今書いている学期の所見が、何人分できたかがわかります。学年・学期は「せってい」で変えられます。'},
+  {tab:'list',sel:['#rosterbtn','#classcard'],t:'② 名簿を入れる',d:'Excelや校務システムの名簿を<b>そのまま貼りつけ</b>られます。番号だけでもOK。名前はこの端末の外には出ません。'},
+  {tab:'list',sel:['#stlist'],t:'③ 一人ずつ書く',d:'名前をタップすると、その子の所見を書く画面になります。ここからは<b>見本</b>で説明します。'},
+  {tab:'list',cur:'demo',sel:['#ed_main'],t:'④ 所見を書くところ',d:'自由に書けます。字数は目安と比べて色で表示。<b>コピー</b>で校務システムにそのまま貼りつけられます。'},
+  {tab:'list',cur:'demo',sel:['#ed_add'],t:'⑤ 文を足す',d:'分類と教科をえらんで、文例を<b>タップするだけ</b>。カーソルの位置に入ります。ほかの子に使った文には「〇人で使用」と出るので、同じ文ばかりになりません。'},
+  {tab:'list',cur:'demo',sel:['#ed_checkcard'],t:'⑥ 自動チェック',d:'字数、否定的な言葉、健康などの個人情報、表記、文末のくり返し、ほかの子と同じ文…を書きながらチェックします。'},
+  {tab:'list',cur:'demo',sel:['#ed_tools'],t:'⑦ 便利なボタン',d:'<b>言いかえ辞典</b>（気になる姿をよさに）、名前から書き出す、<b>文例集に保存</b>（名前は自動で〇〇に）、完成にする。'},
+  {tab:'bun',sel:['#bunhead'],t:'⑧ 文例集',d:'標準の文例のほか、<b>わたしの文例</b>と、同僚から<b>もらった文例</b>がたまっていきます。ことばでさがすこともできます。'},
+  {tab:'share',sel:['#sendcard'],t:'⑨ 文例を送る',d:'えらんだ文例を<b>リンク・QRコード・ファイル</b>にして送れます。サーバーには保存されず、名前は自動で「〇〇」になります。'},
+  {tab:'share',sel:['#recvcard'],t:'⑩ 受けとる',d:'もらったリンクを開くか、ここに貼りつけると、「もらった」文例に入ります。'},
+  {tab:'share',sel:['#checkcard'],t:'⑪ 点検用一覧',d:'学年主任や管理職に見てもらう一覧を、<b>印刷・CSV・まとめてコピー</b>で。名前を入れるかどうかも選べます。'},
+  {tab:'set',sel:['#setschool'],t:'⑫ せってい',d:'小学校・中学校、学年、学期を合わせます。学期ごとに所見を分けて保存し、前の学期の所見も見られます。'},
+  {tab:'set',sel:['#setdata'],t:'⑬ データは端末の中だけ',d:'名簿も所見も、どこにも送信されません。機種変更のときは「バックアップを保存」→ 新しい端末で「戻す」。'},
+  {tab:'list',sel:null,t:'準備OK！',d:'まずは<b>「名簿を入れる」</b>から。<br>所見づくり、いっしょにがんばりましょう ✏️',last:true}
+];
+let TS=null;
+function startTour(){
+  document.querySelectorAll('.sheet-bg').forEach(x=>x.remove());
+  if($('#tour'))$('#tour').remove();
+  TS={i:0,el:null,back:S.cur};
+  DEMO.t={1:'',2:'',3:''};DEMO.t[S.set.term]=fill(BASE[12].s,'kokugo');
+  const ov=document.createElement('div');ov.id='tour';
+  ov.innerHTML='<div class="tdim"></div><div class="tdim"></div><div class="tdim"></div><div class="tdim"></div><div class="tring"></div><div class="tbub" role="dialog" aria-live="polite"></div>';
+  document.body.appendChild(ov);
+  ov.addEventListener('click',e=>{
+    const b=e.target.closest('[data-t]');if(!b)return;
+    const t=b.dataset.t;
+    if(t==='next'){if(TOUR[TS.i].last)endTour();else{TS.i++;showStep()}}
+    else if(t==='prev'){if(TS.i>0){TS.i--;showStep()}}
+    else if(t==='end')endTour();
+  });
+  showStep();
+}
+function showStep(){
+  const st=TOUR[TS.i];
+  const want=st.cur||null;
+  if(S.tab!==st.tab||S.cur!==want){S.tab=st.tab;S.cur=want;if(want==='demo'){ED.cat='gaku';ED.subj='kokugo'}render()}
+  let el=null;
+  if(st.sel)for(const s of st.sel){const e=document.querySelector(s);if(e&&e.getBoundingClientRect().height>0){el=e;break}}
+  TS.el=el;
+  const n=TOUR.length;
+  $('#tour .tbub').innerHTML=`<div class="th">${penSVG(st.last?'party':TS.i===0?'happy':'calm')}<b>${st.t}</b></div>
+    <div class="tx">${st.d}</div>
+    <div class="tf"><div class="dots">${TS.i+1} / ${n}</div>
+      ${st.last?'':'<button class="link small" data-t="end">とじる</button>'}
+      ${TS.i>0?'<button class="btn ghost sm" data-t="prev">戻る</button>':''}
+      <button class="btn main sm" data-t="next">${st.last?'はじめる ✏️':'次へ'}</button></div>`;
+  if(el&&!el.matches('nav.tabs')){
+    const r=el.getBoundingClientRect(),vh=innerHeight;
+    if(r.height>vh*.55)el.scrollIntoView({block:'start'});
+    else el.scrollIntoView({block:'center'});
+    const r2=el.getBoundingClientRect();
+    if(r2.height<=vh*.55&&r2.top<vh*.5&&vh-r2.bottom<260)scrollBy(0,Math.min(r2.top-80,260-(vh-r2.bottom)));
+  }else if(!el)scrollTo(0,0);
+  requestAnimationFrame(placeTour);
+  setTimeout(placeTour,350);
+  const nb=$('#tour [data-t=next]');nb&&nb.focus({preventScroll:true});
+}
+function placeTour(){
+  const ov=$('#tour');if(!ov||!TS)return;
+  const [d1,d2,d3,d4]=ov.querySelectorAll('.tdim'),ring=ov.querySelector('.tring'),bub=ov.querySelector('.tbub');
+  const vw=innerWidth,vh=innerHeight,pad=6;
+  const px=(e,l,t,w,h)=>{e.style.left=l+'px';e.style.top=t+'px';e.style.width=Math.max(0,w)+'px';e.style.height=Math.max(0,h)+'px'};
+  const bw=bub.offsetWidth,bh=bub.offsetHeight;
+  if(!TS.el){
+    px(d1,0,0,vw,vh);px(d2,0,0,0,0);px(d3,0,0,0,0);px(d4,0,0,0,0);ring.style.opacity=0;
+    bub.style.left=(vw-bw)/2+'px';bub.style.top=Math.max(12,(vh-bh)/2)+'px';return;
+  }
+  const r=TS.el.getBoundingClientRect();
+  const L=Math.max(0,r.left-pad),T=Math.max(0,r.top-pad),Rr=Math.min(vw,r.right+pad),B=Math.min(vh,r.bottom+pad);
+  px(d1,0,0,vw,T);px(d2,0,B,vw,vh-B);px(d3,0,T,L,B-T);px(d4,Rr,T,vw-Rr,B-T);
+  ring.style.opacity=1;px(ring,L,T,Rr-L,B-T);
+  let top;
+  if(vh-B>=bh+12)top=B+10;
+  else if(T>=bh+12)top=T-bh-10;
+  else top=vh-bh-12;
+  const left=Math.min(vw-bw-12,Math.max(12,(L+Rr)/2-bw/2));
+  bub.style.left=left+'px';bub.style.top=Math.max(12,top)+'px';
+}
+function endTour(){
+  const ov=$('#tour');if(ov)ov.remove();
+  const back=TS&&TS.back;TS=null;
+  S.set.toured=true;S.tab='list';S.cur=back&&back!=='demo'&&getStu(back)?back:null;save();render();scrollTo(0,0);
+}
+window.addEventListener('resize',()=>{if(TS)placeTour()});
+window.addEventListener('scroll',()=>{if(TS)placeTour()},{passive:true});
+document.addEventListener('keydown',e=>{
+  if(!TS)return;
+  if(e.key==='Escape')endTour();
+  else if(e.key==='ArrowRight'){if(TOUR[TS.i].last)endTour();else{TS.i++;showStep()}}
+  else if(e.key==='ArrowLeft'&&TS.i>0){TS.i--;showStep()}
+});
+
+/* ================= 起動 ================= */
+if(S.cur==='demo')S.cur=null;
+render();
+const hashCode=location.hash.startsWith('#s=')?location.hash:null;
+if(hashCode){history.replaceState(null,'',location.pathname+location.search);if(!S.set.ok){S.set.ok=true;save()}importCode(hashCode)}
+else if(!S.set.ok)openWelcome();
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+$('#helpbtn').addEventListener('click',startTour);
+window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#s=')){const h=location.hash;history.replaceState(null,'',location.pathname+location.search);importCode(h)}});
+</script>
+</body>
+</html>
